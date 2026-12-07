@@ -1433,3 +1433,14 @@ html:active-view-transition-type(page)::view-transition-new(root) { animation: v
   .m-cta ~ .wa-float { display: none; }
   .m-cta ~ .to-top { bottom: 5.4rem; }
 }
+
+/* ===================== v6: performance ===================== */
+/* Looping animations stop while their section is off-screen (class set by fx.js) */
+.is-idle, .is-idle * { animation-play-state: paused !important; }
+/* Tilt cards only get their own GPU layer while hovered, not all the time */
+.has-tilt { will-change: auto; }
+.has-tilt:hover { will-change: transform; }
+/* Floating hero cards move constantly: a solid background instead of a live blur is far cheaper to paint */
+.live { background: var(--surface-2); backdrop-filter: none; -webkit-backdrop-filter: none; }
+/* Skip rendering work for long off-screen blocks until they're near the viewport */
+.site-footer { content-visibility: auto; contain-intrinsic-size: auto 520px; }

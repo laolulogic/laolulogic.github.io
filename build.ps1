@@ -8,7 +8,27 @@ $ErrorActionPreference = 'Stop'
 $Root = Split-Path -Parent $MyInvocation.MyCommand.Path
 $SITE = 'https://laolulogic.github.io'          # <- change once your domain is live, then rebuild
 $utf8 = New-Object System.Text.UTF8Encoding $false
+# Search engine ownership tags: paste only the content="..." value, then rebuild. Empty = nothing is added.
+$GOOGLE_VERIFY = ''     # Google Search Console > Add property (URL prefix) > HTML tag
+$BING_VERIFY   = ''     # Bing Webmaster Tools > Add site > HTML Meta Tag (or just import from Search Console)
 $TODAY = (Get-Date).ToString('yyyy-MM-dd')
+
+# ---- Speed: bundle + minify CSS (fonts.css + style.css -> css/site.css) and JS (config, main, fx, track -> js/site.js).
+# Edit the source files as usual; the build regenerates the bundles. ?v= is a content hash so visitors never get a stale copy.
+function Min-Css([string]$s) {
+  $s = [regex]::Replace($s, '/\*[\s\S]*?\*/', '')
+  $s = [regex]::Replace($s, '\s+', ' ')
+  $s = [regex]::Replace($s, '\s*([{};,>])\s*', '$1')
+  $s = [regex]::Replace($s, ':\s+', ':')
+  $s = $s -replace ';}', '}'
+  return $s.Trim()
+}
+function Short-Hash([string]$s) { $sha = [Security.Cryptography.SHA1]::Create(); (($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($s)) | Select-Object -First 4 | ForEach-Object { $_.ToString('x2') }) -join '') }
+$cssBundle = Min-Css (([IO.File]::ReadAllText((Join-Path $Root 'css\fonts.css'))) + "`n" + ([IO.File]::ReadAllText((Join-Path $Root 'css\style.css'))))
+[IO.File]::WriteAllText((Join-Path $Root 'css\site.css'), $cssBundle, $utf8)
+$jsBundle = (@('config', 'main', 'fx', 'track') | ForEach-Object { "/* $_.js */`n" + [IO.File]::ReadAllText((Join-Path $Root "js\$_.js")).Trim() + "`n;" }) -join "`n"
+[IO.File]::WriteAllText((Join-Path $Root 'js\site.js'), $jsBundle, $utf8)
+$CSSV = Short-Hash $cssBundle; $JSV = Short-Hash $jsBundle
 
 $nav = @(
   @{ id = 'home';        href = '/';            label = 'Home' },
@@ -154,6 +174,8 @@ function Write-Page($meta, [string]$body, [string]$outRel) {
   $ogKey = switch -Regex ($ogKey) { '^index$' { 'home' } '^blog-index$' { 'blog' } '^case-studies-(.+)$' { 'case-' + $Matches[1] } default { $ogKey } }
   $ogImg = if (Test-Path (Join-Path $Root "assets\og\$ogKey.jpg")) { "$SITE/assets/og/$ogKey.jpg" } elseif ($meta.ogImage) { "$SITE/$($meta.ogImage.TrimStart('/'))" } else { "$SITE/assets/img/og.png" }
   $extraHead = if ($meta.extraHead) { "`n  " + $meta.extraHead } else { '' }
+  if ($GOOGLE_VERIFY) { $extraHead += "`n  <meta name=""google-site-verification"" content=""$GOOGLE_VERIFY"">" }
+  if ($BING_VERIFY)   { $extraHead += "`n  <meta name=""msvalidate.01"" content=""$BING_VERIFY"">" }
   $foot = if ($body -match 'class="section band big-cta"') { [regex]::Replace($footer, '(?s)\s*<div class="f-cta">.*?</div>\s*</div>', '', 1) } else { $footer }
   $html = @"
 <!DOCTYPE html>
@@ -186,8 +208,8 @@ function Write-Page($meta, [string]$body, [string]$outRel) {
   <link rel="alternate" type="application/rss+xml" title="Laolu Logic blog" href="$SITE/blog/feed.xml">
   <script>(function(){try{var t=localStorage.getItem('ll-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t)}catch(e){}})()</script>
   <link rel="preload" href="/assets/fonts/geist-normal-300_800-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/fonts.css">
-  <link rel="stylesheet" href="css/style.css">$preload
+  <link rel="preload" href="/assets/fonts/instrumentserif-italic-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/site.css?v=$CSSV">$preload
   $schemaTags
 </head>
 <body>
@@ -198,10 +220,7 @@ $(Get-Header $meta.active)
 $body
 </main>
 $foot
-<script src="js/config.js"></script>
-<script src="js/main.js" defer></script>
-<script src="js/fx.js" defer></script>
-<script src="js/track.js" defer></script>
+<script src="js/site.js?v=$JSV" defer></script>
 </body>
 </html>
 "@

@@ -28,7 +28,9 @@
     fx.innerHTML = `<div class="hfx-aurora"><i></i><i></i><i></i></div><div class="hfx-grid"></div>${h.classList.contains('art-hero') ? '' : flowSVG}<div class="hfx-spot"></div>`;
     h.prepend(fx);
     if (fine && !reduce) {
-      const move = raf(e => { const r = h.getBoundingClientRect(); h.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%'); h.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%'); });
+      // Set the position on the spotlight layer only, so the rest of the hero isn't restyled on every mouse move
+      const spot = $('.hfx-spot', fx);
+      const move = raf(e => { const r = h.getBoundingClientRect(); spot.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%'); spot.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%'); });
       h.addEventListener('pointermove', e => { h.classList.add('is-lit'); move(e); });
       h.addEventListener('pointerleave', () => h.classList.remove('is-lit'));
     }
@@ -71,7 +73,7 @@
     const reserve = () => { if (!h1) return; h1.style.minHeight = ''; let max = 0; rot.style.transition = 'none'; items.forEach(it => { rot.style.width = it.offsetWidth + 'px'; max = Math.max(max, h1.offsetHeight); }); h1.style.minHeight = max + 'px'; fit(); void rot.offsetWidth; rot.style.transition = ''; };
     requestAnimationFrame(reserve); (document.fonts && document.fonts.ready || Promise.resolve()).then(reserve); addEventListener('resize', raf(reserve));
     if (!reduce) setInterval(() => {
-      if (document.hidden) return;
+      if (document.hidden || rot.closest('.is-idle')) return;
       const prev = items[k]; k = (k + 1) % items.length; const next = items[k];
       prev.classList.remove('is-on'); prev.classList.add('is-out'); next.classList.remove('is-out'); next.classList.add('is-on');
       setTimeout(() => prev.classList.remove('is-out'), 700); fit();
@@ -92,7 +94,7 @@
     let n = 0; const body = $('.lf-body', feed);
     const render = () => { const [ic, t, s] = items[n]; body.innerHTML = `<span class="lf-ic"><svg viewBox="0 0 24 24"><path d="${icon[ic]}"/></svg></span><span><b>${t}</b><small>${s}</small></span>`; };
     render();
-    if (!reduce) setInterval(() => { if (document.hidden) return; feed.classList.add('is-swap'); setTimeout(() => { n = (n + 1) % items.length; render(); feed.classList.remove('is-swap'); }, 380); }, 3400);
+    if (!reduce) setInterval(() => { if (document.hidden || feed.closest('.is-idle')) return; feed.classList.add('is-swap'); setTimeout(() => { n = (n + 1) % items.length; render(); feed.classList.remove('is-swap'); }, 380); }, 3400);
   }
 
   /* ---------- 5. Portrait and photo parallax toward the pointer ---------- */
@@ -275,10 +277,12 @@
 
   /* ---------- 16. Hero depth: layers drift at different speeds while you scroll ---------- */
   if (!reduce) {
-    const heroes = $$('.hero, .page-hero');
-    const depth = raf(() => heroes.forEach(h => {
-      const r = h.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
-      h.style.setProperty('--sy', Math.max(0, -r.top).toFixed(0));
+    // --sy goes on the moving layers only (not the whole hero), which keeps scrolling cheap
+    const heroes = $$('.hero, .page-hero').map(h => ({ h, layers: $$('.hfx-aurora, .hfx-flow, .hfx-grid, .portrait-bg, .live, .ph-aside', h), last: -1 }));
+    const depth = raf(() => heroes.forEach(o => {
+      const r = o.h.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+      const v = Math.round(Math.max(0, -r.top)); if (v === o.last) return; o.last = v;
+      o.layers.forEach(l => l.style.setProperty('--sy', v));
     }));
     addEventListener('scroll', depth, { passive: true }); depth();
   }
@@ -297,5 +301,13 @@
     const foot = $('.site-footer'); const onContact = location.pathname.startsWith('/contact');
     const tick = raf(() => { const fr = foot ? foot.getBoundingClientRect().top : 1e9; mBar.classList.toggle('is-on', !onContact && scrollY > innerHeight * .8 && fr > innerHeight); });
     addEventListener('scroll', tick, { passive: true }); tick();
+  }
+  /* ---------- 19. Pause looping animations while they are off-screen (saves CPU and battery) ---------- */
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      const idle = !e.isIntersecting; e.target.classList.toggle("is-idle", idle);
+      e.target.querySelectorAll("svg").forEach(s => { if (s.pauseAnimations) idle ? s.pauseAnimations() : s.unpauseAnimations(); });
+    }), { rootMargin: "80px 0px" });
+    $$(".hero, .page-hero, .art-hero, .logo-strip, .logo-rail, .badge-ring, .about-photo, .big-cta, .f-cta").forEach(el => io.observe(el));
   }
 })();
