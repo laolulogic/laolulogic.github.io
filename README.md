@@ -29,7 +29,7 @@ Never edit the finished `.html` files in the root, `blog/` or `case-studies/`. T
 3. **The old github.io address** still shows a second copy of the site. Every page now names laolulogic.com as the original (canonical), so search engines know which one counts. To redirect visitors as well, choose one:
    - If Cloudflare builds from the GitHub repository (check *Workers & Pages > your project > Settings > Build*), GitHub Pages is no longer needed: *GitHub > repository > Settings > Pages > Unpublish site*. The old address then stops showing a copy.
    - Or, on the same GitHub page, set *Custom domain* to `laolulogic.com`. GitHub then redirects the old address. **Do not change any DNS record if GitHub asks for it.** Cloudflare must keep serving the domain. GitHub will add a `CNAME` file to the repository, which is harmless.
-4. **Custom 404 page:** `404.html` is ready, but the live site returned a blank page for unknown addresses when checked. If the project is a Worker with static assets, its Wrangler configuration needs `"assets": { "directory": ".", "not_found_handling": "404-page" }`. Cloudflare Pages does this by itself. No configuration file was added here, because a wrong project name in it could break deployment.
+4. **Custom 404 page:** set in `wrangler.jsonc` (`"not_found_handling": "404-page"`). The `name` in that file must stay `laolulogic`, the project name in Cloudflare, or publishing breaks.
 
 `.assetsignore` tells Cloudflare Workers not to publish source files such as `build.ps1`, `src/` and this README.
 

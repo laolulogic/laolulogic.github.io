@@ -16,3 +16,6 @@ js/main.js
 js/fx.js
 js/track.js
 js/config.js
+wrangler.jsonc
+.wrangler
+node_modules

@@ -2,7 +2,7 @@
 
 ## 22 December 2026: agency pass
 
-Started from commit `fc550b3`. Nothing in this pass is live until Laolu approves it.
+Started from commit `fc550b3`. Approved by Laolu and published the same day.
 
 ### Domain
 - Every address on the site, in the sitemap, share previews, structured data, `llms.txt`, the checklist PDF and the share images now says `laolulogic.com`. The old `github.io` address is gone from all of them.
@@ -46,7 +46,7 @@ Each opens with a direct answer, then the problem, what you build, a real case s
 - Calls are 30 minutes everywhere.
 
 ### Fixes
-- Branded 404 page with the normal header and footer.
+- Branded 404 page with the normal header and footer. `wrangler.jsonc` tells Cloudflare to use it for unknown addresses.
 - The same footer on every page, always drawn.
 - Headings are plain text again, so nothing is cut off and screen readers read them properly.
 - No more double image when moving between pages.
@@ -82,10 +82,10 @@ Measured with Lighthouse, mobile setting, on this PC, on local copies of the old
 ## Rollback
 The state before this pass is saved twice: the branch `backup/pre-agency-pass-20261222-1429` and the file `backups/laolu-logic-20261222-1429-fc550b3.zip` in the folder above this one.
 
-- **Before publishing:** `git checkout main`. The live site was never touched.
-- **After publishing:** undo the merge, which brings the old site back (this works because the work is published as one merge):
+- **With Git:** on the `main` branch, put every file back as it was at `fc550b3` and publish. Nothing is lost, because this pass stays in the history:
 ```
-git revert -m 1 HEAD
+git restore --source=fc550b3 --staged --worktree .
+git commit -m "Roll back to fc550b3"
 git push
 ```
 - **Without Git:** unzip the backup and publish that folder.

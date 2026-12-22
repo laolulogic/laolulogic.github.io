@@ -1,0 +1,10 @@
+{
+	// Cloudflare publishing settings. "name" must match the project name in the Cloudflare dashboard.
+	"name": "laolulogic",
+	"compatibility_date": "2026-12-21",
+	"assets": {
+		"directory": ".",
+		// Unknown addresses show 404.html
+		"not_found_handling": "404-page"
+	}
+}

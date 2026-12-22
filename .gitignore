@@ -4,3 +4,4 @@ _tmp/
 *.log
 Thumbs.db
 desktop.ini
+.wrangler/
