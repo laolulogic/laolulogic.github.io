@@ -1,0 +1,91 @@
+# Changelog
+
+## 22 December 2026: agency pass
+
+Started from commit `fc550b3`. Nothing in this pass is live until Laolu approves it.
+
+### Domain
+- Every address on the site, in the sitemap, share previews, structured data, `llms.txt`, the checklist PDF and the share images now says `laolulogic.com`. The old `github.io` address is gone from all of them.
+- Privacy, Terms and the ten new pages are in the sitemap. About has a high priority.
+
+### Fiverr
+- Removed: every Fiverr link, the Level 2 badge beside your photo, the Fiverr entries in structured data and the client photos loaded from Fiverr's servers (initials now).
+- Kept: all 13 reviews, word for word, with the same names. A script compared them with the old page and they are identical.
+- "Level 2" appears twice on About, in the past tense ("Reached Level 2"), because it is part of your history.
+
+### Prices
+- Removed "$1K+ earned on Upwork" and every mention of about 11 cents a minute, including two pictures with the figure inside them. There is now no currency amount anywhere on the site.
+- The example in "What does it cost to leave it as it is?" uses plain numbers without a currency. It describes the visitor's own business, not your fee.
+
+### Homepage
+- Nothing sits on your photo any more. The three pop-up cards are gone and the WhatsApp button waits until the visitor scrolls past the first screen.
+- Nine sections became eight, with new shapes instead of one repeated template: hero, how the system works, cost of doing nothing, real estate, work, reviews, guides, closing invitation.
+- **How the system works:** your services beside a small map. The service being read lights up its place in the map.
+- **Cost of doing nothing:** a sentence with four numbers the visitor can change. It starts with an example clearly marked hypothetical. Nothing is sent or stored. This is not the speed-to-lead calculator you rejected earlier; to remove it, delete the block marked `COST OF INACTION` in `src/pages/index.html`.
+- Reviews are a still, readable layout. The moving carousel is gone.
+- Title and description now cover CRM architecture, revenue operations, AI automation and voice agents for service businesses, with real estate as a strong section of its own.
+
+### New search pages
+`/crm-consultant`, `/real-estate-crm`, `/follow-up-boss-setup`, `/lofty-crm-consultant`, `/gohighlevel-automation`, `/ai-voice-agent-real-estate`, `/database-reactivation`, `/revops-consultant`, `/n8n-automation-consultant`, `/crm-automation-nigeria`.
+
+Each opens with a direct answer, then the problem, what you build, a real case study, the process, its own questions and an invitation to book. Where the proof is not an exact match, the page says so: the voice agent case was for service businesses, not a brokerage, and most client work so far has been abroad.
+
+### About and identity
+- Added a facts block: name, brand, tools, remote work worldwide, LASUSTECH, CGPA and profiles. `llms.txt` and the structured data say the same things, so search engines and AI assistants see one person and one brand.
+- The layout, certifications and LinkedIn button are unchanged. On phones the small "11 certifications" card is hidden because it touched your head; the number is still shown just above the photo. Small labels above some headings were removed.
+
+### Blog
+- Real publish dates. Before, every article claimed to be published on the day of the latest build. They were first published on 17 November 2026. Three articles edited today show an "updated" date.
+- Honest reading times, calculated from the full text. Before, nothing could show less than 3 minutes.
+- Articles are signed Ibrahim Awosanya, link to About, and link naturally to the new pages.
+
+### Booking
+- Weekends, 25 and 26 December and 1 January are closed. Change `workDays` and `daysOff` in `js/config.js`.
+- Days appear at once and the box keeps its height while live times load. Times are fetched early when someone hovers over a "Book a call" button.
+- The gap between 6:30 PM and 8:00 PM did not appear in the live calendar on 22 December, so there was nothing to fix. Gaps come from calendar events: each one is blocked, plus 15 minutes afterwards. Mondays have one from 7:30 to 9:30 AM for that reason.
+- Calls are 30 minutes everywhere.
+
+### Fixes
+- Branded 404 page with the normal header and footer.
+- The same footer on every page, always drawn.
+- Headings are plain text again, so nothing is cut off and screen readers read them properly.
+- No more double image when moving between pages.
+- FAQ structured data is produced from the visible questions, so the two always match.
+- The violet used for small text in dark mode is slightly lighter (`#8b5cf6` to `#9b72f9`) to pass the contrast standard. No other colour changed.
+
+### Speed
+Measured with Lighthouse, mobile setting, on this PC, on local copies of the old and new site. The PC is slow and results move by 10 to 15 points between runs, so read them as a direction, not an exact score.
+
+| Page | Score before | Score after | Largest content (goal under 2.5 s) | Data loaded |
+|---|---|---|---|---|
+| Home | 66 to 84 | 88 to 89 | 2.1 to 2.9 s, now 2.3 s | 184 KB, now 174 KB |
+| About | 59 to 79 | 81 to 82 | 2.5 to 2.9 s, now 2.4 s | 193 KB, now 174 KB |
+| Services | 85 | 79 to 90 | 2.1 s, now 1.7 to 2.4 s | 146 KB, now 127 KB |
+| Case studies | 67 | 79 to 90 | 2.9 s, now 1.8 to 2.5 s | 235 KB, now 221 KB |
+| Blog | 84 | 82 to 84 | 2.0 s, now 2.0 to 2.3 s | 247 KB, now 154 KB |
+| Contact | 59 to 83 | 75 to 78 | 2.1 to 3.2 s, now 2.4 to 2.7 s | 134 KB, now 118 KB |
+
+- **Met:** nothing jumps while loading (layout shift 0 to 0.001, goal under 0.1). Accessibility is 98 to 100, up from 91 to 95. SEO and best practices are 100.
+- **Mostly met:** largest content is under 2.5 s, except one Contact run at 2.7 s and one CRM consultant run at 2.6 s.
+- **Not clearly better:** Services, Blog and Contact scored about the same as before, within the normal variation. Most of the remaining delay on slow phones is the browser laying out text.
+- **Not proven:** the tap response goal (under 200 ms) can only be confirmed with real visitors. At normal PC speed every tap tested answered within 96 ms. With the processor slowed four times, the theme switch and the Message tab took longer than 200 ms.
+- JavaScript on most pages went from 18 KB to 9 KB compressed. Styles are built into each page, so no separate file delays the first paint. The logo marquee is gone, and moving backgrounds and scroll effects no longer run on phones. Cover images have smaller phone versions.
+
+### Waiting for Laolu
+1. **Working days and hours:** set to Monday to Friday, 7:00 to 23:00 your time. Only the days were changed.
+2. **Private booking script:** `backend/Code.gs` was updated on this PC (new domain, working days). It must be published again in Google Apps Script: *Deploy > Manage deployments > Edit > New version*. Until then the website itself hides weekends, but the checklist email still links to the old address.
+3. **Checklist form:** it uses the same script as the contact form. No test entry was sent, to keep your sheet clean, so send one yourself after publishing the script.
+4. **Cloudflare:** switch on *Always Use HTTPS* and check the 404 setting. Steps are in `README.md`.
+5. **X and GitHub:** send the exact profile addresses if you want them listed.
+6. **Analytics, Search Console and Bing codes:** steps are in `README.md`.
+
+## Rollback
+The state before this pass is saved twice: the branch `backup/pre-agency-pass-20261222-1429` and the file `backups/laolu-logic-20261222-1429-fc550b3.zip` in the folder above this one.
+
+- **Before publishing:** `git checkout main`. The live site was never touched.
+- **After publishing:** undo the merge, which brings the old site back (this works because the work is published as one merge):
+```
+git revert -m 1 HEAD
+git push
+```
+- **Without Git:** unzip the backup and publish that folder.

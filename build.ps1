@@ -2,11 +2,12 @@
 # 1. Wraps every file in src/pages with the shared layout (head, SEO, header, footer).
 # 2. Generates a full page for every case study (from the pop-ups in src/pages/work.html) at /case-studies/<slug>.
 # 3. Generates the blog (src/blog/*.html) at /blog/<slug> plus the blog index at /blog/.
-# 4. Writes sitemap.xml and robots.txt.
+# 4. Generates the search landing pages (src/landing/*.html) at /<slug>.
+# 5. Writes sitemap.xml and robots.txt.
 # Usage (from this folder):  powershell -ExecutionPolicy Bypass -File build.ps1
 $ErrorActionPreference = 'Stop'
 $Root = Split-Path -Parent $MyInvocation.MyCommand.Path
-$SITE = 'https://laolulogic.github.io'          # <- change once your domain is live, then rebuild
+$SITE = 'https://laolulogic.com'
 $utf8 = New-Object System.Text.UTF8Encoding $false
 # Search engine ownership tags: paste only the content="..." value, then rebuild. Empty = nothing is added.
 $GOOGLE_VERIFY = ''     # Google Search Console > Add property (URL prefix) > HTML tag
@@ -25,10 +26,23 @@ function Min-Css([string]$s) {
 }
 function Short-Hash([string]$s) { $sha = [Security.Cryptography.SHA1]::Create(); (($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($s)) | Select-Object -First 4 | ForEach-Object { $_.ToString('x2') }) -join '') }
 $cssBundle = Min-Css (([IO.File]::ReadAllText((Join-Path $Root 'css\fonts.css'))) + "`n" + ([IO.File]::ReadAllText((Join-Path $Root 'css\style.css'))))
+# Each page carries only the CSS rules it can use, inside its own <head>, so no stylesheet request delays the first paint.
+# css/site.css (all rules) is still written as a reference copy.
 [IO.File]::WriteAllText((Join-Path $Root 'css\site.css'), $cssBundle, $utf8)
-$jsBundle = (@('config', 'main', 'fx', 'track') | ForEach-Object { "/* $_.js */`n" + [IO.File]::ReadAllText((Join-Path $Root "js\$_.js")).Trim() + "`n;" }) -join "`n"
-[IO.File]::WriteAllText((Join-Path $Root 'js\site.js'), $jsBundle, $utf8)
-$CSSV = Short-Hash $cssBundle; $JSV = Short-Hash $jsBundle
+if (-not ('CssPurge' -as [type])) { Add-Type -TypeDefinition ([IO.File]::ReadAllText((Join-Path $Root 'src\build\CssPurge.cs'))) }
+
+# Code between /*@only work*/ and /*@end*/ ships only in js/site-work.js, and so on. Every other page gets the smaller js/site.js.
+$jsSrc = (@('config', 'main', 'fx', 'track') | ForEach-Object { [IO.File]::ReadAllText((Join-Path $Root "js\$_.js")).Trim() + "`n;" }) -join "`n"
+$jsFor = @{}; $jsVer = @{}; $jsWords = @{}
+foreach ($k in 'core', 'work', 'contact') {
+  $keep = $k
+  $txt = [regex]::Replace($jsSrc, '(?s)/\*@only (\w+)\*/(.*?)/\*@end\*/', { param($m) if ($m.Groups[1].Value -eq $keep) { $m.Groups[2].Value } else { '' } })
+  $txt = [regex]::Replace($txt, '(?m)^[ \t]*/\*[^\r\n]*\*/[ \t]*\r?$', '')
+  $txt = [regex]::Replace($txt, '(?m)^\s+', '')
+  $name = if ($k -eq 'core') { 'site.js' } else { "site-$k.js" }
+  [IO.File]::WriteAllText((Join-Path $Root "js\$name"), $txt, $utf8)
+  $jsFor[$k] = $name; $jsVer[$k] = Short-Hash $txt; $jsWords[$k] = $txt
+}
 
 $nav = @(
   @{ id = 'home';        href = '/';            label = 'Home' },
@@ -44,10 +58,11 @@ $mark = '<svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><rect class="m
 
 $creds = @('HighLevel Certified Admin|HighLevel','HighLevel AI Employee Certification|HighLevel','HubSpot Digital Marketing Certification|HubSpot Academy','HubSpot Marketing Software Certification|HubSpot Academy','HubSpot Revenue Operations (RevOps) Certification|HubSpot Academy','Zapier Certified|Zapier','Make Academy Certification|Make','n8n Course Certification|n8n','Klaviyo Academy Certification|Klaviyo','Zoho CRM Certification|Zoho','Airtable Builder Certification|Airtable') | ForEach-Object { $n, $o = $_.Split('|'); '{"@type":"EducationalOccupationalCredential","credentialCategory":"certification","name":"' + $n + '","recognizedBy":{"@type":"Organization","name":"' + $o + '"}}' }
 
+# TODO (Laolu): X and GitHub profiles are not listed. Send the exact URLs and they go into both sameAs lists below.
 $baseGraph = @"
 {"@context":"https://schema.org","@graph":[
- {"@type":"ProfessionalService","@id":"$SITE/#business","name":"Laolu Logic","url":"$SITE/","logo":"$SITE/assets/img/logo.png","image":"$SITE/assets/img/og.png","description":"CRM and AI automation: CRM setup and migration, workflow automation, AI voice agents, email and SMS automation and CRM management for real estate teams and growing businesses.","email":"laolulogic@gmail.com","telephone":"+2349169731457","areaServed":"Worldwide","founder":{"@id":"$SITE/#person"},"priceRange":"Custom quotes","sameAs":["https://www.fiverr.com/lao_lu","https://www.upwork.com/freelancers/~01319b2bfa0f24446a","https://www.linkedin.com/in/ibrahim-awosanya"],"knowsAbout":["CRM implementation","AI automation","Follow Up Boss","Lofty CRM","GoHighLevel","BoldTrail","kvCORE","HubSpot","Zapier","Make.com","n8n","Vapi","Retell AI","CRM migration","Real estate CRM","AI voice agents","Email marketing automation","SMS automation","A2P 10DLC","Database reactivation","Lead routing"]},
- {"@type":"Person","@id":"$SITE/#person","name":"Ibrahim Awosanya","alternateName":"Laolu","jobTitle":"CRM & AI Automation Specialist","url":"$SITE/about","image":"$SITE/assets/img/laolu-portrait.png","worksFor":{"@id":"$SITE/#business"},"sameAs":["https://www.fiverr.com/lao_lu","https://www.upwork.com/freelancers/~01319b2bfa0f24446a","https://www.linkedin.com/in/ibrahim-awosanya"],"hasCredential":[$($creds -join ',')]},
+ {"@type":["Organization","ProfessionalService"],"@id":"$SITE/#business","name":"Laolu Logic","url":"$SITE/","logo":"$SITE/assets/img/logo.png","image":"$SITE/assets/img/og.png","alternateName":"Laolu","description":"CRM architecture, revenue operations, AI automation and AI voice systems for service businesses worldwide, with deep real estate CRM experience.","email":"laolulogic@gmail.com","telephone":"+2349169731457","areaServed":"Worldwide","founder":{"@id":"$SITE/#person"},"sameAs":["https://www.linkedin.com/in/ibrahim-awosanya","https://www.facebook.com/laolulogic","https://www.upwork.com/freelancers/~01319b2bfa0f24446a"],"knowsAbout":["CRM implementation","AI automation","Follow Up Boss","Lofty CRM","GoHighLevel","BoldTrail","kvCORE","HubSpot","Zapier","Make.com","n8n","Vapi","Retell AI","CRM migration","Real estate CRM","AI voice agents","Email marketing automation","SMS automation","A2P 10DLC","Database reactivation","Lead routing"]},
+ {"@type":"Person","@id":"$SITE/#person","name":"Ibrahim Awosanya","alternateName":["Laolu","Laolu Awosanya","Laolu Logic"],"jobTitle":"CRM & AI Automation Specialist","description":"Ibrahim Awosanya, known as Laolu, is the person behind Laolu Logic. He designs and builds CRM systems, automations and AI voice agents for service businesses worldwide.","url":"$SITE/about","image":"$SITE/assets/img/laolu-portrait.png","worksFor":{"@id":"$SITE/#business"},"affiliation":{"@type":"CollegeOrUniversity","name":"LASUSTECH"},"knowsAbout":["CRM architecture","Revenue operations","Workflow automation","AI voice agents","Real estate CRM"],"sameAs":["https://www.linkedin.com/in/ibrahim-awosanya","https://www.facebook.com/laolulogic","https://www.upwork.com/freelancers/~01319b2bfa0f24446a"],"hasCredential":[$($creds -join ',')]},
  {"@type":"WebSite","@id":"$SITE/#website","url":"$SITE/","name":"Laolu Logic","publisher":{"@id":"$SITE/#business"},"inLanguage":"en"}
 ]}
 "@
@@ -104,6 +119,57 @@ function Get-Header($active) {
 "@
 }
 
+# Landing pages are read first, because the footer links to them
+$landing = @()
+$landDir = Join-Path $Root 'src\landing'
+if (Test-Path $landDir) {
+  foreach ($f in Get-ChildItem $landDir -Filter *.html | Sort-Object Name) {
+    $raw = [IO.File]::ReadAllText($f.FullName, $utf8)
+    $m = [regex]::Match($raw, '(?s)^<!--META(.*?)META-->'); if (-not $m.Success) { throw "Missing META in $($f.Name)" }
+    $l = $m.Groups[1].Value | ConvertFrom-Json
+    $l | Add-Member -NotePropertyName slug -NotePropertyValue $f.BaseName -Force
+    $l | Add-Member -NotePropertyName html -NotePropertyValue ($raw.Substring($m.Length).Trim()) -Force
+    $landing += $l
+  }
+}
+$landNames = [ordered]@{
+  'crm-consultant' = 'CRM consultant'; 'revops-consultant' = 'RevOps consultant'; 'real-estate-crm' = 'Real estate CRM'
+  'follow-up-boss-setup' = 'Follow Up Boss setup'; 'lofty-crm-consultant' = 'Lofty CRM consultant'; 'gohighlevel-automation' = 'GoHighLevel automation'
+  'ai-voice-agent-real-estate' = 'AI voice agents for real estate'; 'database-reactivation' = 'Database reactivation'
+  'n8n-automation-consultant' = 'n8n consultant'; 'crm-automation-nigeria' = 'CRM automation in Nigeria'
+}
+$landLinks = ($landNames.Keys | ForEach-Object { "<li><a href=""/$_"">$($landNames[$_])</a></li>" }) -join ''
+
+# The first natural mention of a service in an article becomes a link to its page (three per article at most)
+$autoLinks = @(
+  @('Follow Up Boss', 'follow-up-boss-setup'), @('GoHighLevel', 'gohighlevel-automation'), @('Lofty', 'lofty-crm-consultant'),
+  @('database reactivation', 'database-reactivation'), @('reactivation campaign', 'database-reactivation'), @('real estate CRM', 'real-estate-crm'),
+  @('n8n', 'n8n-automation-consultant'), @('revenue operations', 'revops-consultant'), @('CRM consultant', 'crm-consultant'), @('CRM setup', 'crm-consultant'), @('your CRM', 'crm-consultant')
+)
+function Add-ServiceLinks([string]$h, [int]$max = 3) {
+  $n = 0
+  foreach ($a in $autoLinks) {
+    if ($n -ge $max) { break }
+    if ($h.Contains("href=""/$($a[1])""")) { continue }
+    # only plain text inside paragraphs and list items: tags, existing links, bold text and code are skipped
+    foreach ($t in [regex]::Matches($h, '(?i)(?<![\w/-])' + [regex]::Escape($a[0]) + '(?![\w-])')) {
+      $before = $h.Substring(0, $t.Index)
+      if ($before.LastIndexOf('<') -gt $before.LastIndexOf('>')) { continue }
+      $open = [regex]::Match($before, '<(/?)(a|strong|b|code|h[1-6]|p|li|td|th|summary|blockquote)\b[^>]*>', 'RightToLeft')
+      if (-not $open.Success) { continue }
+      if (-not ($open.Value -match '^<(p|li)\b' -or $open.Value -match '^</(a|strong|b|code)>')) { continue }
+      $h = $h.Remove($t.Index, $t.Length).Insert($t.Index, "<a href=""/$($a[1])"">$($t.Value)</a>"); $n++; break
+    }
+  }
+  return $h
+}
+# Visible questions become the FAQPage schema, so the two can never disagree
+function Faq-Ld([string]$h) {
+  $qs = [regex]::Matches($h, '(?s)<summary><span class="q">(.*?)</span>.*?<div class="answer">(.*?)</div>')
+  if (-not $qs.Count) { return $null }
+  '{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[' + (($qs | ForEach-Object { '{"@type":"Question","name":' + ((Txt $_.Groups[1].Value) | ConvertTo-Json) + ',"acceptedAnswer":{"@type":"Answer","text":' + ((Txt $_.Groups[2].Value) | ConvertTo-Json) + '}}' }) -join ',') + ']}'
+}
+
 $footer = @"
 <footer class="site-footer band">
   <div class="container">
@@ -117,15 +183,15 @@ $footer = @"
         <p>CRM and AI automation for businesses that live on follow-up. Deep real estate CRM experience, certified on the platforms I build on.</p>
         <div class="socials">
           <a href="https://www.linkedin.com/in/ibrahim-awosanya" target="_blank" rel="noopener" aria-label="LinkedIn"><i style="--logo:url(/assets/logos/linkedin.svg)"></i></a>
-          <a href="https://www.fiverr.com/lao_lu" target="_blank" rel="noopener" aria-label="Fiverr"><i style="--logo:url(/assets/logos/fiverr.svg)"></i></a>
           <a href="https://www.upwork.com/freelancers/~01319b2bfa0f24446a" target="_blank" rel="noopener" aria-label="Upwork"><i style="--logo:url(/assets/logos/upwork.svg)"></i></a>
           <a href="https://wa.me/2349169731457" target="_blank" rel="noopener" aria-label="WhatsApp"><i style="--logo:url(/assets/logos/whatsapp.svg)"></i></a>
           <a href="mailto:laolulogic@gmail.com" aria-label="Email laolulogic@gmail.com"><svg aria-hidden="true"><use href="/assets/icons.svg#mail"/></svg></a>
         </div>
       </div>
-      <div class="f-col"><h4>Company</h4><ul><li><a href="/about">About</a></li><li><a href="/services">Services</a></li><li><a href="/services#packages">Packages</a></li><li><a href="/real-estate">Real Estate CRM</a></li><li><a href="/work">Case studies</a></li><li><a href="/blog/">Blog</a></li><li><a href="/faq">FAQ</a></li><li><a href="/contact">Contact</a></li></ul></div>
-      <div class="f-col"><h4>Services</h4><ul><li><a href="/services#crm">CRM setup &amp; migration</a></li><li><a href="/services#automation">Workflow automation</a></li><li><a href="/services#ai-voice">AI voice agents</a></li><li><a href="/services#email-sms">Email &amp; SMS automation</a></li><li><a href="/services#reactivation">Database reactivation</a></li><li><a href="/services#management">CRM management</a></li></ul></div>
-      <div class="f-col"><h4>Get in touch</h4><ul><li><a href="/contact#book">Book a strategy call</a></li><li><a href="mailto:laolulogic@gmail.com">laolulogic@gmail.com</a></li><li><a href="https://wa.me/2349169731457" target="_blank" rel="noopener">WhatsApp</a></li><li><a href="tel:+2349169731457">Call me</a></li><li><a href="https://www.fiverr.com/lao_lu" target="_blank" rel="noopener">Hire on Fiverr</a></li><li><a href="https://www.upwork.com/freelancers/~01319b2bfa0f24446a" target="_blank" rel="noopener">Hire on Upwork</a></li></ul></div>
+      <div class="f-col"><p class="f-h">Company</p><ul><li><a href="/about">About</a></li><li><a href="/services">Services</a></li><li><a href="/services#packages">Packages</a></li><li><a href="/real-estate">Real Estate CRM</a></li><li><a href="/work">Case studies</a></li><li><a href="/blog/">Blog</a></li><li><a href="/faq">FAQ</a></li><li><a href="/contact">Contact</a></li></ul></div>
+      <div class="f-col"><p class="f-h">Services</p><ul><li><a href="/services#crm">CRM setup &amp; migration</a></li><li><a href="/services#automation">Workflow automation</a></li><li><a href="/services#ai-voice">AI voice agents</a></li><li><a href="/services#email-sms">Email &amp; SMS automation</a></li><li><a href="/services#reactivation">Database reactivation</a></li><li><a href="/services#management">CRM management</a></li></ul></div>
+      <div class="f-col"><p class="f-h">Specialisms</p><ul>$landLinks</ul></div>
+      <div class="f-col"><p class="f-h">Get in touch</p><ul><li><a href="/contact#book">Book a strategy call</a></li><li><a href="mailto:laolulogic@gmail.com">laolulogic@gmail.com</a></li><li><a href="https://wa.me/2349169731457" target="_blank" rel="noopener">WhatsApp</a></li><li><a href="tel:+2349169731457">Call me</a></li><li><a href="https://www.upwork.com/freelancers/~01319b2bfa0f24446a" target="_blank" rel="noopener">Hire on Upwork</a></li></ul></div>
     </div>
     <div class="f-bottom"><span>&copy; <span data-year>2026</span> Laolu Logic &middot; Ibrahim &ldquo;Laolu&rdquo; Awosanya</span><span><a href="/faq">FAQ</a> &middot; <a href="/privacy">Privacy</a> &middot; <a href="/terms">Terms</a> &middot; <button type="button" class="link-btn" data-cookie-settings>Cookie settings</button> &middot; <a href="/sitemap.xml">Sitemap</a></span></div>
   </div>
@@ -138,7 +204,7 @@ $footer = @"
 # Free checklist sign-up card (blog posts, blog index, home). Does not replace any contact form.
 function Lead-Magnet([string]$id) {
 @"
-<aside class="lm" data-reveal aria-labelledby="lm-h-$id">
+<aside class="lm" aria-labelledby="lm-h-$id">
   <div class="lm-visual" aria-hidden="true"><div class="lm-sheet"><i></i><b>The CRM Leak Checklist</b><span></span><span></span><span></span><span></span><span></span></div><div class="lm-sheet lm-sheet--back"></div></div>
   <div class="lm-copy"><span class="lm-tag">Free download &middot; PDF</span><h3 id="lm-h-$id">The CRM Leak Checklist</h3><p>32 quick checks to find where your CRM is losing leads, from speed to lead and routing to follow-up and texting compliance. Takes about 20 minutes.</p></div>
   <form class="lm-form" data-lead-magnet novalidate>
@@ -152,7 +218,7 @@ function Lead-Magnet([string]$id) {
 "@
 }
 
-# Make every internal URL root-absolute and clean (works from any folder depth, matches GitHub Pages)
+# Make every internal URL root-absolute and clean (works from any folder depth)
 function Fix-Urls([string]$h) {
   $h = [regex]::Replace($h, '(\s(?:href|src|data-src|data-preview|poster)=")(?!https?:|//|/|#|mailto:|tel:|data:|javascript:)([^"]+)"', '$1/$2"')
   $ev = [System.Text.RegularExpressions.MatchEvaluator] { param($m) $m.Groups[1].Value + '="' + (($m.Groups[2].Value.Split(',') | ForEach-Object { $p = $_.Trim(); if ($p -and $p -notmatch '^(https?:|/)') { '/' + $p } else { $p } }) -join ', ') + '"' }
@@ -168,6 +234,8 @@ function Write-Page($meta, [string]$body, [string]$outRel) {
   if ($meta.schema) { foreach ($s in $meta.schema) { $schemas += $(if ($s -is [string]) { $s } else { $s | ConvertTo-Json -Depth 20 -Compress }) } }
   $schemaTags = ($schemas | ForEach-Object { "<script type=""application/ld+json"">$($_.Replace('__SITE__', $SITE))</script>" }) -join "`n  "
   $preload = if ($meta.preload) { "`n  <link rel=""preload"" as=""image"" type=""image/webp"" href=""$($meta.preload)"" imagesrcset=""assets/img/laolu-portrait-480.webp 480w, assets/img/laolu-portrait.webp 780w"" imagesizes=""(max-width: 900px) 78vw, 440px"" fetchpriority=""high"">" } else { '' }
+  $robots = if ($meta.noindex) { 'noindex, follow' } else { 'index, follow, max-image-preview:large' }
+  $kind = switch -Regex ($outRel) { '^work\.html$' { 'work' } '^contact\.html$' { 'contact' } default { 'core' } }
   $title = Enc $meta.title; $desc = Enc $meta.description
   $ogType = if ($meta.ogType) { $meta.ogType } else { 'website' }
   $ogKey = ($outRel -replace '\.html$', '') -replace '\\', '-'
@@ -176,7 +244,7 @@ function Write-Page($meta, [string]$body, [string]$outRel) {
   $extraHead = if ($meta.extraHead) { "`n  " + $meta.extraHead } else { '' }
   if ($GOOGLE_VERIFY) { $extraHead += "`n  <meta name=""google-site-verification"" content=""$GOOGLE_VERIFY"">" }
   if ($BING_VERIFY)   { $extraHead += "`n  <meta name=""msvalidate.01"" content=""$BING_VERIFY"">" }
-  $foot = if ($body -match 'class="section band big-cta"') { [regex]::Replace($footer, '(?s)\s*<div class="f-cta">.*?</div>\s*</div>', '', 1) } else { $footer }
+  $foot = if ($body -match 'class="section (?:band|invert) big-cta') { [regex]::Replace($footer, '(?s)\s*<div class="f-cta">.*?</div>\s*</div>', '', 1) } else { $footer }
   $html = @"
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
@@ -186,7 +254,7 @@ function Write-Page($meta, [string]$body, [string]$outRel) {
   <title>$title</title>
   <meta name="description" content="$desc">
   <link rel="canonical" href="$canon">
-  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="robots" content="$robots">
   <meta name="author" content="Ibrahim Awosanya (Laolu)">
   <meta name="theme-color" content="#0c0a11">
   <meta property="og:type" content="$ogType">
@@ -207,9 +275,7 @@ function Write-Page($meta, [string]$body, [string]$outRel) {
   <link rel="manifest" href="site.webmanifest">
   <link rel="alternate" type="application/rss+xml" title="Laolu Logic blog" href="$SITE/blog/feed.xml">
   <script>(function(){try{var t=localStorage.getItem('ll-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t)}catch(e){}})()</script>
-  <link rel="preload" href="/assets/fonts/geist-normal-300_800-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/assets/fonts/instrumentserif-italic-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/site.css?v=$CSSV">$preload
+  <style>__CSS__</style>$preload
   $schemaTags
 </head>
 <body>
@@ -220,7 +286,7 @@ $(Get-Header $meta.active)
 $body
 </main>
 $foot
-<script src="js/site.js?v=$JSV" defer></script>
+<script src="js/$($jsFor[$kind])?v=$($jsVer[$kind])" defer></script>
 </body>
 </html>
 "@
@@ -238,10 +304,13 @@ $foot
     elseif ($rel -eq 'about.html') { "Hi Laolu, I read about you and your work, and I'd like to talk about a project." }
     elseif ($rel -eq 'faq.html') { "Hi Laolu, I have a question that isn't answered on your FAQ page." }
     elseif ($rel -eq 'contact.html') { "Hi Laolu, I'd like to book a call about my CRM and automation." }
+    elseif ($landNames.Contains($rel.Replace('.html', ''))) { "Hi Laolu, I was reading your page on $($landNames[$rel.Replace('.html', '')]) and I'd like to talk about my business." }
     else { "Hi Laolu, I found you on your website and I'd like to talk about CRM and AI automation for my business." }
   $waUrl = 'https://wa.me/2349169731457?text=' + [uri]::EscapeDataString($wa)
   $html = [regex]::Replace($html, 'https://wa\.me/2349169731457(?:\?text=[^"]*)?"', { param($m) $waUrl + '"' })
-  [IO.File]::WriteAllText($out, (Fix-Urls $html), $utf8)
+  if ($meta.noindex) { $html = [regex]::Replace($html, '\s*<link rel="canonical"[^>]*>', '') }
+  $html = (Fix-Urls $html).Replace('__CSS__', [CssPurge]::Run($cssBundle, $html, $jsWords[$kind]))
+  [IO.File]::WriteAllText($out, $html, $utf8)
 }
 
 function Crumbs($items) { # items: @(@('Home','/'), @('Blog','/blog/'), @('Title',$null))
@@ -270,7 +339,7 @@ function Inline-Cta($title, $text, $btn) {
 
 # Shared layout for case-study pages and blog posts
 function Article-Html($a) {
-  $kpis = if ($a.kpis) { "<div class=""container art-kpis"" data-reveal>$($a.kpis)</div>" } else { '' }
+  $kpis = if ($a.kpis) { "<div class=""container art-kpis"">$($a.kpis)</div>" } else { '' }
   $related = if ($a.related) { "<section class=""section band band--alt art-related"" aria-labelledby=""rel-title""><div class=""container""><div class=""sec-head""><div><h2 class=""h-lg"" id=""rel-title"">$($a.relatedTitle)</h2></div><a class=""link"" href=""$($a.allHref)"">$($a.allLabel) <svg><use href=""/assets/icons.svg#arrow-up-right""/></svg></a></div><div class=""rel-grid"">$($a.related)</div></div></section>" } else { '' }
 @"
 <article class="art art--$($a.kind)">
@@ -303,11 +372,17 @@ $($a.body)
 "@
 }
 
+# Smaller copies of the covers live in assets/cover/sm (720 px wide) and are used automatically when they exist
+function Src-Set([string]$src, [string]$sizes = '(max-width: 640px) 92vw, (max-width: 1100px) 46vw, 400px') {
+  $sm = $src -replace '^assets/cover/', 'assets/cover/sm/'
+  if ($sm -ne $src -and (Test-Path (Join-Path $Root $sm.Replace('/', '\')))) { " srcset=""/$sm 720w, /$src 1440w"" sizes=""$sizes""" } else { '' }
+}
+function Post-Row($p) { "<a class=""post-row"" href=""/blog/$($p.slug)""><b>$(Enc $p.h1)</b><span>$(Enc $p.category), $($p.minutes) min read</span></a>" }
 function Post-Card($p, [string]$cls = '') {
-  "<a class=""post-card $cls"" href=""/blog/$($p.slug)"" data-cat=""$($p.catSlug)""><span class=""post-media""><img src=""/$($p.cover)"" alt=""$(Enc $p.coverAlt)"" width=""1440"" height=""900"" loading=""lazy"" decoding=""async""></span><span class=""post-body""><span class=""post-cat"">$(Enc $p.category)</span><b>$(Enc $p.h1)</b><span class=""post-ex"">$(Enc (Clip $p.description 150))</span><span class=""post-meta"">$($p.minutes) min read</span></span></a>"
+  "<a class=""post-card $cls"" href=""/blog/$($p.slug)"" data-cat=""$($p.catSlug)""><span class=""post-media""><img src=""/$($p.cover)"" alt=""$(Enc $p.coverAlt)"" width=""1440"" height=""900"" loading=""lazy"" decoding=""async""$(Src-Set $p.cover)></span><span class=""post-body""><span class=""post-cat"">$(Enc $p.category)</span><b>$(Enc $p.h1)</b><span class=""post-ex"">$(Enc (Clip $p.description 150))</span><span class=""post-meta"">$($p.minutes) min read</span></span></a>"
 }
 function Case-Card($c) {
-  $img = if ($c.cover) { "<img src=""/$($c.cover)"" alt="""" width=""1440"" height=""900"" loading=""lazy"" decoding=""async"">" } else { "<span class=""post-mock"">$($c.mock)</span>" }
+  $img = if ($c.cover) { "<img src=""/$($c.cover)"" alt="""" width=""1440"" height=""900"" loading=""lazy"" decoding=""async""$(Src-Set $c.cover)>" } else { "<span class=""post-mock"">$($c.mock)</span>" }
   "<a class=""post-card"" href=""/case-studies/$($c.slug)""><span class=""post-media"">$img</span><span class=""post-body""><span class=""post-cat"">Case study &middot; $(Enc $c.platforms)</span><b>$(Enc $c.title)</b><span class=""post-ex"">$(Enc (Clip $c.summary 140))</span><span class=""post-meta"">$(Enc $c.client)</span></span></a>"
 }
 
@@ -323,10 +398,12 @@ if (Test-Path $blogDir) {
     $p = $m.Groups[1].Value | ConvertFrom-Json
     $p | Add-Member -NotePropertyName slug -NotePropertyValue $f.BaseName -Force
     $p | Add-Member -NotePropertyName html -NotePropertyValue ($raw.Substring($m.Length).Trim()) -Force
-    $words = ((Txt $p.html) -split '\s+').Count
-    $p | Add-Member -NotePropertyName minutes -NotePropertyValue ([Math]::Max(3, [Math]::Round($words / 230))) -Force
+    $faqText = (@($p.faq) | ForEach-Object { "$($_.q) $($_.a)" }) -join ' '
+    $words = ((Txt "$($p.html) $(@($p.takeaways) -join ' ') $faqText") -split '\s+').Count
+    $p | Add-Member -NotePropertyName minutes -NotePropertyValue ([Math]::Max(1, [Math]::Round($words / 220))) -Force
     $p | Add-Member -NotePropertyName catSlug -NotePropertyValue (Slug $p.category) -Force
-    if (-not $p.date) { $p | Add-Member -NotePropertyName date -NotePropertyValue $TODAY -Force }
+    if (-not $p.date) { throw "Add a real publish date (yyyy-mm-dd) to $($f.Name)" }
+    if (-not $p.updated) { $p | Add-Member -NotePropertyName updated -NotePropertyValue $p.date -Force }
     $posts += $p
   }
   $posts = @($posts | Sort-Object @{ e = { $_.order }; a = $true })
@@ -370,13 +447,15 @@ foreach ($m in [regex]::Matches($workSrc, '(?s)<dialog class="case-dialog" id="d
 # =====================================================================
 # 3) STATIC PAGES
 # =====================================================================
-$latest = (($posts | Select-Object -First 3) | ForEach-Object { Post-Card $_ }) -join "`n"
+$latest = (($posts | Select-Object -First 5) | ForEach-Object { Post-Row $_ }) -join "`n"
 Get-ChildItem (Join-Path $Root 'src\pages') -Filter *.html | ForEach-Object {
   $raw = [IO.File]::ReadAllText($_.FullName, $utf8)
   $m = [regex]::Match($raw, '(?s)^<!--META(.*?)META-->')
   if (-not $m.Success) { throw "Missing META block in $($_.Name)" }
   $meta = $m.Groups[1].Value | ConvertFrom-Json
-  $body = $raw.Substring($m.Length).Trim().Replace('<!--LATEST_POSTS-->', $latest).Replace('<!--LEAD_MAGNET-->', (Lead-Magnet 'home'))
+  $body = $raw.Substring($m.Length).Trim().Replace('<!--LATEST_ROWS-->', $latest).Replace('<!--LEAD_MAGNET-->', (Lead-Magnet 'home'))
+  $body = [regex]::Replace($body, '<img src="(assets/cover/[^"]+)"(?![^>]*srcset)', { param($x) $x.Value + (Src-Set $x.Groups[1].Value) })
+  $fl = Faq-Ld $body; if ($fl) { $meta | Add-Member -NotePropertyName schema -NotePropertyValue (@($meta.schema | Where-Object { $_ }) + $fl) -Force }
   Write-Page $meta $body $_.Name
   "built $($_.Name)"
 }
@@ -420,7 +499,7 @@ foreach ($c in $cases) {
   $metaRow = "<span><svg><use href=""/assets/icons.svg#user-check""/></svg>$(Enc $c.client)</span>" + $(if ($c.scope) { "<span><svg><use href=""/assets/icons.svg#clock""/></svg>$(Enc $c.scope)</span>" } else { '' }) + "<span><svg><use href=""/assets/icons.svg#star""/></svg>Real client project</span>"
   $desc = Clip ("$($c.title). " + (Txt $c.lead)) 158
   $coverAbs = if ($c.cover) { "$SITE/$($c.cover)" } else { "$SITE/assets/img/og.png" }
-  $articleLd = '{"@context":"https://schema.org","@type":"Article","headline":' + ($c.title | ConvertTo-Json) + ',"description":' + ($desc | ConvertTo-Json) + ',"image":"' + $coverAbs + '","author":{"@id":"' + $SITE + '/#person"},"publisher":{"@id":"' + $SITE + '/#business"},"mainEntityOfPage":"' + $SITE + '/case-studies/' + $c.slug + '","articleSection":"Case studies","about":' + ($c.platforms | ConvertTo-Json) + '}'
+  $articleLd = '{"@context":"https://schema.org","@type":"Article","headline":' + ($c.title | ConvertTo-Json) + ',"description":' + ($desc | ConvertTo-Json) + ',"image":"' + $coverAbs + '","datePublished":"2026-11-17","author":{"@id":"' + $SITE + '/#person"},"publisher":{"@id":"' + $SITE + '/#business"},"mainEntityOfPage":"' + $SITE + '/case-studies/' + $c.slug + '","articleSection":"Case studies","about":' + ($c.platforms | ConvertTo-Json) + '}'
   $a = @{
     kind = 'case'; crumbs = $cr.html; kicker = "<span class=""chip chip--accent"">Case study</span>$chips"
     title = Enc $c.title; dek = $c.lead; meta = $metaRow; cover = $cover; kpis = $kpiHtml; toc = $toc.toc
@@ -438,7 +517,7 @@ foreach ($c in $cases) {
 foreach ($p in $posts) {
   $cr = Crumbs @(@('Home', '/'), @('Blog', '/blog/'), @($p.h1, $null))
   $take = if ($p.takeaways) { "<div class=""art-takeaways""><p class=""art-takeaways-h"">Key takeaways</p><ul>" + (($p.takeaways | ForEach-Object { "<li>$_</li>" }) -join '') + "</ul></div>" } else { '' }
-  $html = [string]$p.html
+  $html = Add-ServiceLinks ([string]$p.html)
   # mid-article CTA before the 3rd h2
   $h2s = [regex]::Matches($html, '<h2')
   if ($h2s.Count -ge 3) { $html = $html.Insert($h2s[2].Index, (Inline-Cta $p.ctaTitle $p.ctaText 'Book a free strategy call') + "`n") }
@@ -447,7 +526,7 @@ foreach ($p in $posts) {
     $faqHtml = "<h2>Frequently asked questions</h2><div class=""faq art-faq"">" + (($p.faq | ForEach-Object { "<details><summary><span class=""q"">$(Enc $_.q)</span><span class=""pm""><svg><use href=""/assets/icons.svg#plus""/></svg></span></summary><div class=""answer""><p>$($_.a)</p></div></details>" }) -join '') + "</div>"
     $faqLd = '{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[' + (($p.faq | ForEach-Object { '{"@type":"Question","name":' + ($_.q | ConvertTo-Json) + ',"acceptedAnswer":{"@type":"Answer","text":' + ((Txt $_.a) | ConvertTo-Json) + '}}' }) -join ',') + ']}'
   }
-  $author = "<div class=""art-author""><img src=""/assets/img/laolu-portrait-480.webp"" alt=""Ibrahim 'Laolu' Awosanya"" width=""72"" height=""72"" loading=""lazy""><div><p class=""art-author-h"">Written by Ibrahim &ldquo;Laolu&rdquo; Awosanya</p><p>CRM &amp; AI automation specialist, Level 2 seller on Fiverr and certified across HighLevel, HubSpot, Zapier, Make, n8n and more. I build CRMs and automations that follow up on every lead. <a class=""link"" href=""/about"">More about me</a></p></div></div>"
+  $author = "<div class=""art-author""><img src=""/assets/img/laolu-portrait-480.webp"" alt=""Ibrahim 'Laolu' Awosanya"" width=""72"" height=""72"" loading=""lazy""><div><p class=""art-author-h"">Written by Ibrahim Awosanya (Laolu)</p><p>CRM &amp; AI automation specialist, certified across HighLevel, HubSpot, Zapier, Make, n8n and more. I build CRMs and automations that follow up on every lead. <a class=""link"" href=""/about"">More about me</a></p></div></div>"
   $endCta = "<div class=""art-end-cta""><h2 class=""no-toc"">$($p.ctaTitle)</h2><p>$($p.ctaText)</p><div class=""hero-cta""><a class=""btn btn--accent"" href=""/contact#book"">Book a free strategy call <svg><use href=""/assets/icons.svg#arrow""/></svg></a><a class=""btn btn--line"" href=""/services#packages"">See packages</a></div></div>"
   $toc = Add-Toc ($html + $faqHtml)
   $body = $take + "`n" + $toc.body + "`n" + (Lead-Magnet "post") + "`n" + $author + "`n" + $endCta
@@ -456,9 +535,9 @@ foreach ($p in $posts) {
   $relHtml = ($relPosts | ForEach-Object { Post-Card $_ }) -join ''
   $rc = $cases | Where-Object { $_.slug -eq $p.relatedCase } | Select-Object -First 1
   if ($rc) { $relHtml += (Case-Card $rc) }
-  $metaRow = "<span class=""art-by""><img src=""/assets/img/laolu-portrait-480.webp"" alt="""" width=""28"" height=""28"">Ibrahim &ldquo;Laolu&rdquo; Awosanya</span><span><svg><use href=""/assets/icons.svg#calendar""/></svg><time datetime=""$($p.date)"">$((Get-Date $p.date).ToString('MMMM d, yyyy'))</time></span><span><svg><use href=""/assets/icons.svg#clock""/></svg>$($p.minutes) min read</span>"
+  $metaRow = "<span class=""art-by""><img src=""/assets/img/laolu-portrait-480.webp"" alt="""" width=""28"" height=""28""><a href=""/about"" rel=""author"">Ibrahim Awosanya</a></span><span><svg><use href=""/assets/icons.svg#calendar""/></svg><time datetime=""$($p.date)"">$((Get-Date $p.date).ToString('MMMM d, yyyy'))</time>$(if ($p.updated -ne $p.date) { ", updated $((Get-Date $p.updated).ToString('MMMM d, yyyy'))" })</span><span><svg><use href=""/assets/icons.svg#clock""/></svg>$($p.minutes) min read</span>"
   $cover = "<figure class=""art-shot""><div class=""art-shot-bar""><i></i><i></i><i></i><span>$(Enc $p.coverLabel)</span></div><button class=""art-shot-img"" type=""button"" data-zoom=""/$($p.cover)"" aria-label=""Zoom image""><img src=""/$($p.cover)"" alt=""$(Enc $p.coverAlt)"" width=""1440"" height=""900"" decoding=""async"" fetchpriority=""high""></button></figure>"
-  $postLd = '{"@context":"https://schema.org","@type":"BlogPosting","headline":' + ($p.h1 | ConvertTo-Json) + ',"description":' + ($p.description | ConvertTo-Json) + ',"image":"' + $SITE + '/' + $p.cover + '","datePublished":"' + $p.date + '","dateModified":"' + $p.date + '","author":{"@id":"' + $SITE + '/#person"},"publisher":{"@id":"' + $SITE + '/#business"},"mainEntityOfPage":"' + $SITE + '/blog/' + $p.slug + '","articleSection":' + ($p.category | ConvertTo-Json) + ',"keywords":' + ($p.keywords | ConvertTo-Json) + ',"wordCount":' + ((Txt $p.html) -split '\s+').Count + '}'
+  $postLd = '{"@context":"https://schema.org","@type":"BlogPosting","headline":' + ($p.h1 | ConvertTo-Json) + ',"description":' + ($p.description | ConvertTo-Json) + ',"image":"' + $SITE + '/' + $p.cover + '","datePublished":"' + $p.date + '","dateModified":"' + $p.updated + '","author":{"@id":"' + $SITE + '/#person"},"publisher":{"@id":"' + $SITE + '/#business"},"mainEntityOfPage":"' + $SITE + '/blog/' + $p.slug + '","articleSection":' + ($p.category | ConvertTo-Json) + ',"keywords":' + ($p.keywords | ConvertTo-Json) + ',"wordCount":' + ((Txt $p.html) -split '\s+').Count + '}'
   $a = @{
     kind = 'post'; crumbs = $cr.html; kicker = "<a class=""chip chip--accent"" href=""/blog/?cat=$($p.catSlug)"">$(Enc $p.category)</a>"
     title = Enc $p.h1; dek = Enc $p.description; meta = $metaRow; cover = $cover; kpis = $null; toc = $toc.toc
@@ -467,7 +546,7 @@ foreach ($p in $posts) {
   }
   if (-not $a.asideTitle) { $a.asideTitle = 'Want this done for you?' }
   $schema = @($postLd, $cr.ld); if ($faqLd) { $schema += $faqLd }
-  $meta = [pscustomobject]@{ title = $p.title; description = $p.description; path = "/blog/$($p.slug)"; active = 'blog'; ogType = 'article'; ogImage = $p.cover; schema = $schema; extraHead = "<meta property=""article:published_time"" content=""$($p.date)""><meta name=""keywords"" content=""$(Enc $p.keywords)"">" }
+  $meta = [pscustomobject]@{ title = $p.title; description = $p.description; path = "/blog/$($p.slug)"; active = 'blog'; ogType = 'article'; ogImage = $p.cover; schema = $schema; extraHead = "<meta property=""article:published_time"" content=""$($p.date)""><meta property=""article:modified_time"" content=""$($p.updated)""><meta name=""keywords"" content=""$(Enc $p.keywords)"">" }
   Write-Page $meta (Article-Html $a) "blog\$($p.slug).html"
 }
 
@@ -494,7 +573,7 @@ if ($posts.Count) {
 </section>
 <section class="section band" style="padding-top:1rem" aria-label="Articles">
   <div class="container">
-    <a class="post-feature" href="/blog/$($feat.slug)" data-cat="$($feat.catSlug)"><span class="post-media"><img src="/$($feat.cover)" alt="$(Enc $feat.coverAlt)" width="1440" height="900" decoding="async" fetchpriority="high"></span><span class="post-body"><span class="post-cat">Featured &middot; $(Enc $feat.category)</span><b>$(Enc $feat.h1)</b><span class="post-ex">$(Enc $feat.description)</span><span class="post-meta">$($feat.minutes) min read &middot; Read the guide <svg><use href="/assets/icons.svg#arrow"/></svg></span></span></a>
+    <a class="post-feature" href="/blog/$($feat.slug)" data-cat="$($feat.catSlug)"><span class="post-media"><img src="/$($feat.cover)" alt="$(Enc $feat.coverAlt)" width="1440" height="900" decoding="async" fetchpriority="high"$(Src-Set $feat.cover '(max-width: 900px) 92vw, 680px')></span><span class="post-body"><span class="post-cat">Featured &middot; $(Enc $feat.category)</span><b>$(Enc $feat.h1)</b><span class="post-ex">$(Enc $feat.description)</span><span class="post-meta">$($feat.minutes) min read &middot; Read the guide <svg><use href="/assets/icons.svg#arrow"/></svg></span></span></a>
     <div class="filters" role="group" aria-label="Filter articles by topic">$filters</div>
     <p class="visually-hidden" aria-live="polite" data-filter-status></p>
     <div class="post-grid">
@@ -514,13 +593,75 @@ $(Lead-Magnet 'blog')
 }
 
 # =====================================================================
-# 6) SITEMAP + ROBOTS
+# 6) SEARCH LANDING PAGES  /<slug>  (src/landing/*.html)
 # =====================================================================
-$paths = @('/', '/services', '/real-estate', '/work', '/blog/', '/about', '/contact', '/faq') + ($cases | ForEach-Object { "/case-studies/$($_.slug)" }) + ($posts | ForEach-Object { "/blog/$($_.slug)" })
+$arrow = '<svg><use href="/assets/icons.svg#arrow"/></svg>'
+foreach ($l in $landing) {
+  $cr = Crumbs @(@('Home', '/'), @($l.parent[0], $l.parent[1]), @($landNames[$l.slug], $null))
+  $c = $cases | Where-Object { $_.slug -eq $l.case } | Select-Object -First 1
+  if (-not $c) { throw "Unknown case study '$($l.case)' in $($l.slug)" }
+  $kp = if ($c.kpis) { $c.kpis } else { $c.cardKpis }
+  $kpis = (([regex]::Matches([string]$kp, $allKpiRx)) | Select-Object -First 3 | ForEach-Object { "<div><strong>$($_.Groups[1].Value)</strong><span>$($_.Groups[2].Value)</span></div>" }) -join ''
+  $img = if ($c.cover) { "<img src=""/$($c.cover)"" alt=""$(Enc $c.title): screenshot of the build"" width=""1440"" height=""900"" loading=""lazy"" decoding=""async""$(Src-Set $c.cover '(max-width: 900px) 92vw, 560px')>" } else { "<div class=""mock"">$($c.mock)</div>" }
+  $flow = ($l.flow | ForEach-Object { "<li><h3>$(Enc $_[0])</h3><p>$(Enc $_[1])</p></li>" }) -join ''
+  $faq = ($l.faq | ForEach-Object { "<details><summary><span class=""q"">$(Enc $_[0])</span><span class=""pm""><svg><use href=""/assets/icons.svg#plus""/></svg></span></summary><div class=""answer""><p>$(Enc $_[1])</p></div></details>" }) -join ''
+  $relL = ($l.related | ForEach-Object { "<li><a href=""$($_[1])"">$(Enc $_[0])</a></li>" }) -join ''
+  $relP = ($l.posts | ForEach-Object { $sl = $_; $pp = $posts | Where-Object { $_.slug -eq $sl }; if (-not $pp) { throw "Unknown post $sl in $($l.slug)" }; "<li><a href=""/blog/$sl"">$(Enc $pp.h1)</a></li>" }) -join ''
+  $body = @"
+<section class="page-hero band lp-hero">
+  <div class="container">
+    <nav class="crumbs" aria-label="Breadcrumb">$($cr.html)</nav>
+    <h1 class="h-xl">$($l.h1)</h1>
+    <p class="lp-answer">$($l.answer)</p>
+    <div class="hero-cta" style="margin-top:2rem"><a class="btn btn--accent" href="/contact#book">Book a free audit call $arrow</a><a class="btn btn--line" href="https://wa.me/2349169731457" target="_blank" rel="noopener">Ask on WhatsApp</a></div>
+  </div>
+</section>
+
+<section class="section band" style="padding-top:1.5rem" aria-label="Overview">
+  <div class="container lp-body">
+    <div class="prose">
+$($l.html)
+    </div>
+    <aside class="lp-side" aria-label="Related pages"><p>Related services</p><ul>$relL</ul><p>Read next</p><ul>$relP</ul></aside>
+  </div>
+</section>
+
+<section class="section band band--alt" aria-labelledby="lp-case">
+  <div class="container lp-case">
+    <div><h2 id="lp-case">$(Enc $c.title)</h2><p class="lead">$(Enc $l.caseNote)</p><div class="lp-kpis">$kpis</div><a class="btn btn--line" href="/case-studies/$($c.slug)">Read the case study $arrow</a></div>
+    <a href="/case-studies/$($c.slug)" tabindex="-1" aria-hidden="true">$img</a>
+  </div>
+</section>
+
+<section class="section band" aria-labelledby="lp-flow">
+  <div class="container lp-flow"><h2 class="h-lg" id="lp-flow">How the work <em>goes.</em></h2><ol class="next">$flow</ol></div>
+</section>
+
+<section class="section band band--alt" aria-labelledby="lp-faq">
+  <div class="container"><h2 class="h-md" id="lp-faq">Before you ask</h2><div class="faq lp-faq">$faq</div></div>
+</section>
+
+<section class="section invert big-cta" aria-labelledby="lp-cta">
+  <div class="container"><h2 id="lp-cta">Walk me through <em>one real lead.</em></h2><p class="lead">On a free 30-minute call we follow it from first contact to last reply. You will see where it slowed down, and what I would fix first.</p><div class="hero-cta"><a class="btn btn--accent" href="/contact#book">Book a call $arrow</a><a class="btn btn--line" href="https://wa.me/2349169731457" target="_blank" rel="noopener">WhatsApp me</a></div></div>
+</section>
+"@
+  $area = if ($l.area) { '{"@type":"Country","name":"' + $l.area + '"}' } else { '"Worldwide"' }
+  $svcLd = '{"@context":"https://schema.org","@type":"Service","@id":"' + $SITE + '/' + $l.slug + '#service","name":' + ($l.serviceName | ConvertTo-Json) + ',"serviceType":' + ($l.serviceType | ConvertTo-Json) + ',"description":' + ((Txt $l.answer) | ConvertTo-Json) + ',"url":"' + $SITE + '/' + $l.slug + '","provider":{"@id":"' + $SITE + '/#business"},"areaServed":' + $area + '}'
+  $meta = [pscustomobject]@{ title = $l.title; description = $l.description; path = "/$($l.slug)"; active = $(if ($l.parent[1] -eq '/real-estate') { 'real-estate' } else { 'services' }); ogImage = $c.cover; schema = @($svcLd, $cr.ld, (Faq-Ld $body)) }
+  Write-Page $meta $body "$($l.slug).html"
+}
+"built $($landing.Count) landing pages"
+
+# =====================================================================
+# 7) SITEMAP + ROBOTS
+# =====================================================================
+$mod = @{}; foreach ($p in $posts) { $mod["/blog/$($p.slug)"] = $p.updated }
+$paths = @('/', '/about', '/services', '/real-estate', '/work', '/contact') + @($landing | ForEach-Object { "/$($_.slug)" }) + @('/blog/', '/faq') + @($cases | ForEach-Object { "/case-studies/$($_.slug)" }) + @($posts | ForEach-Object { "/blog/$($_.slug)" }) + @('/privacy', '/terms')
 $urls = $paths | ForEach-Object {
   $loc = if ($_ -eq '/') { "$SITE/" } else { "$SITE$_" }
-  $pri = if ($_ -eq '/') { '1.0' } elseif ($_ -match '^/(services|real-estate|work|blog/)$') { '0.9' } elseif ($_ -like '/blog/*') { '0.7' } else { '0.6' }
-  "  <url><loc>$loc</loc><lastmod>$TODAY</lastmod><priority>$pri</priority></url>"
+  $pri = if ($_ -eq '/') { '1.0' } elseif ($_ -match '^/(about|services|real-estate|work|blog/)$' -or $landNames.Contains($_.Trim('/'))) { '0.9' } elseif ($_ -like '/blog/*') { '0.7' } elseif ($_ -match '^/(privacy|terms)$') { '0.2' } else { '0.6' }
+  $lm = if ($mod[$_]) { $mod[$_] } else { $TODAY }
+  "  <url><loc>$loc</loc><lastmod>$lm</lastmod><priority>$pri</priority></url>"
 }
 [IO.File]::WriteAllText((Join-Path $Root 'sitemap.xml'), "<?xml version=""1.0"" encoding=""UTF-8""?>`n<urlset xmlns=""http://www.sitemaps.org/schemas/sitemap/0.9"">`n$($urls -join "`n")`n</urlset>`n", $utf8)
 [IO.File]::WriteAllText((Join-Path $Root 'robots.txt'), "User-agent: *`nAllow: /`nDisallow: /backend/`nDisallow: /src/`n`nSitemap: $SITE/sitemap.xml`n", $utf8)

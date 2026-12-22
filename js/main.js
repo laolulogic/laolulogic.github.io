@@ -19,6 +19,26 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   $$('[data-year]').forEach(el => { el.textContent = new Date().getFullYear(); });
 
+  /* ---------- Booking times: fetched once, kept for 3 minutes, warmed up when a "Book" link is hovered or touched ---------- */
+  let slotReq = null;
+  window.llSlots = fresh => {
+    if (fresh) { slotReq = null; try { sessionStorage.removeItem('ll-slots'); } catch (e) {} }
+    if (slotReq) return slotReq;
+    try { const c = JSON.parse(sessionStorage.getItem('ll-slots') || 'null'); if (c && Date.now() - c.at < 18e4) return (slotReq = Promise.resolve(c.slots)); } catch (e) {}
+    const now = Date.now();
+    slotReq = fetch(`${C.endpoint}?action=slots&start=${now}&end=${now + (C.daysAhead || 21) * 86400e3}`).then(r => r.json()).then(j => {
+      if (!j.ok || !Array.isArray(j.slots)) throw new Error('bad');
+      try { sessionStorage.setItem('ll-slots', JSON.stringify({ at: Date.now(), slots: j.slots })); } catch (e) {}
+      return j.slots;
+    });
+    slotReq.catch(() => { slotReq = null; });
+    return slotReq;
+  };
+  if (C.endpoint && !(navigator.connection && navigator.connection.saveData)) {
+    const warm = e => { const a = e.target.closest && e.target.closest('a[href*="/contact#book"]'); if (a) { llSlots().catch(() => {}); ['pointerover', 'touchstart'].forEach(n => document.removeEventListener(n, warm)); } };
+    ['pointerover', 'touchstart'].forEach(n => document.addEventListener(n, warm, { passive: true }));
+  }
+
   /* ---------- Theme ---------- */
   const themeBtn = $('.theme-toggle');
   const setTheme = t => { root.setAttribute('data-theme', t); try { localStorage.setItem('ll-theme', t); } catch (e) {} if (themeBtn) themeBtn.setAttribute('aria-label', t === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'); };
@@ -26,7 +46,9 @@
     setTheme(root.getAttribute('data-theme') || 'light');
     themeBtn.addEventListener('click', e => {
       const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      if (!document.startViewTransition || reduce) return setTheme(next);
+      // every colour changes in one step, instead of hundreds of small transitions
+      root.classList.add('is-switching'); setTimeout(() => root.classList.remove('is-switching'), 120);
+      if (!document.startViewTransition || reduce || innerWidth < 901) return setTheme(next);
       const x = e.clientX || innerWidth - 60, y = e.clientY || 40, r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
       document.startViewTransition(() => setTheme(next)).ready.then(() => {
         root.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] }, { duration: 700, easing: 'cubic-bezier(.76,0,.24,1)', pseudoElement: '::view-transition-new(root)' });
@@ -65,14 +87,15 @@
 
   /* ---------- Back to top with progress ring ---------- */
   const topBtn = $('.to-top'), ring = topBtn && $('.ring circle', topBtn);
+  let pageMax = 1; const measure = () => { pageMax = Math.max(1, root.scrollHeight - innerHeight); };
+  addEventListener('load', measure); addEventListener('resize', measure);
   function updateTop(y) {
     if (!topBtn) return;
-    const max = document.documentElement.scrollHeight - innerHeight;
     topBtn.classList.toggle('is-on', y > 700);
-    if (ring) ring.style.strokeDashoffset = String(163.4 * (1 - Math.min(1, y / Math.max(1, max))));
+    if (y > 700 && ring) ring.style.strokeDashoffset = String(163.4 * (1 - Math.min(1, y / pageMax)));
   }
   if (topBtn) topBtn.addEventListener('click', () => lenis ? lenis.scrollTo(0, { duration: 1.4 }) : scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }));
-  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  let sq = false; addEventListener('scroll', () => { if (sq) return; sq = true; requestAnimationFrame(() => { sq = false; onScroll(); }); }, { passive: true }); onScroll();
 
   /* ---------- Shared image zoom (case studies, blog, library) ---------- */
   let zoomDlg = null;
@@ -100,40 +123,6 @@
   $$('[data-copy-url]').forEach(b => b.addEventListener('click', () => { navigator.clipboard && navigator.clipboard.writeText(location.href.split('#')[0]).then(() => toast('Link copied')); }));
   $$('[data-share="linkedin"]').forEach(a => { a.href = 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(location.href.split('#')[0]); });
 
-  /* ---------- Rails: drag, buttons, progress, optional slow auto-scroll ---------- */
-  $$('[data-rail]').forEach(wrap => {
-    const rail = $('.t-rail', wrap), bar = $('.t-progress i', wrap);
-    let down = false, sx = 0, sl = 0, moved = false;
-    const upd = () => { if (!bar) return; const max = rail.scrollWidth - rail.clientWidth; const w = rail.clientWidth / rail.scrollWidth; bar.style.width = (w * 100) + '%'; bar.style.left = (max ? rail.scrollLeft / max : 0) * (100 - w * 100) + '%'; };
-    rail.addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd); upd();
-    rail.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; down = true; moved = false; sx = e.clientX; sl = rail.scrollLeft; rail.classList.add('is-drag'); });
-    addEventListener('pointermove', e => { if (!down) return; const dx = e.clientX - sx; if (Math.abs(dx) > 4) moved = true; rail.scrollLeft = sl - dx; });
-    addEventListener('pointerup', () => { if (!down) return; down = false; rail.classList.remove('is-drag'); });
-    rail.addEventListener('click', e => { if (moved) e.preventDefault(); }, true);
-    const step = () => ($('.t-card', rail) || {}).offsetWidth + 20 || 400;
-    $$('[data-rail-prev]', wrap).forEach(b => b.addEventListener('click', () => rail.scrollBy({ left: -step(), behavior: 'smooth' })));
-    $$('[data-rail-next]', wrap).forEach(b => b.addEventListener('click', () => rail.scrollBy({ left: step(), behavior: 'smooth' })));
-    // Auto-scroll: steady ~32px/s, loops seamlessly, pauses on hover, focus, touch and drag
-    if (wrap.hasAttribute('data-autoplay') && !reduce) {
-      const cards = [...rail.children];
-      cards.forEach(c => { const k = c.cloneNode(true); k.setAttribute('aria-hidden', 'true'); $$('a, button', k).forEach(x => x.tabIndex = -1); rail.appendChild(k); });
-      let paused = false, last = 0, acc = 0; const speed = 32;
-      const half = () => rail.scrollWidth / 2;
-      const tick = t => {
-        if (last && !paused && !down && document.visibilityState === 'visible') {
-          acc += (t - last) / 1000 * speed;
-          if (acc >= 1) { const px = Math.floor(acc); acc -= px; rail.scrollLeft += px; if (rail.scrollLeft >= half()) rail.scrollLeft -= half(); }
-        }
-        last = t; requestAnimationFrame(tick);
-      };
-      ['pointerenter', 'focusin', 'touchstart'].forEach(ev => wrap.addEventListener(ev, () => { paused = true; }, { passive: true }));
-      ['pointerleave', 'focusout'].forEach(ev => wrap.addEventListener(ev, () => { paused = false; }));
-      wrap.addEventListener('touchend', () => setTimeout(() => { paused = false; }, 2500), { passive: true });
-      rail.addEventListener('scroll', () => { if (rail.scrollLeft >= half()) rail.scrollLeft -= half(); }, { passive: true });
-      requestAnimationFrame(tick);
-    }
-  });
-
   /* ---------- Case filters + dialogs ---------- */
   const filters = $$('.filter'), cases = $$('[data-cat]'), fStatus = $('[data-filter-status]');
   filters.forEach(b => b.addEventListener('click', () => {
@@ -151,6 +140,7 @@
   const qs = new URLSearchParams(location.search), qf = qs.get('filter') || qs.get('cat');
   if (qf) { const b = filters.find(x => x.dataset.filter === qf); if (b) b.click(); }
 
+  /*@only work*/
   /* ---------- Case viewer: side panel with counter, prev/next, metrics, tabs, zoom ---------- */
   const caseDialogs = $$('dialog.case-dialog');
   if (caseDialogs.length) {
@@ -308,6 +298,8 @@
     }
   }
 
+  /*@end*/
+
   /* ---------- Services page side-nav ---------- */
   const sideLinks = $$('.svc-nav a');
   if (sideLinks.length && 'IntersectionObserver' in window) {
@@ -317,8 +309,9 @@
     $$('.svc-block[id]').forEach(s => io.observe(s));
   }
 
+  /*@only contact*/
   /* ---------- Tabs (contact page) ---------- */
-  const tabs = $$('[role="tab"]');
+  const tabs = $$('.contact-grid [role="tab"]');
   const selectTab = id => tabs.forEach(t => { const on = t.getAttribute('aria-controls') === id; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; const p = document.getElementById(t.getAttribute('aria-controls')); if (p) p.hidden = !on; });
   tabs.forEach(t => {
     t.addEventListener('click', () => selectTab(t.getAttribute('aria-controls')));
@@ -338,22 +331,29 @@
     } catch (e) { return 0; }
   };
   const fmtOffset = m => { const s = m < 0 ? '-' : '+', a = Math.abs(m); return `GMT${s}${String(Math.floor(a / 60)).padStart(2, '0')}:${String(a % 60).padStart(2, '0')}`; };
-  let tzList = null;
-  const getTzList = () => {
-    if (tzList) return tzList;
+  const zoneNames = () => {
     let zones = [];
     try { zones = Intl.supportedValuesOf('timeZone'); } catch (e) { zones = FALLBACK_TZ.slice(); }
     if (!zones.includes(detectedTz)) zones.push(detectedTz);
     if (!zones.includes('UTC')) zones.push('UTC');
-    tzList = zones.map(z => ({ z, off: tzOffsetMin(z) })).sort((a, b) => a.off - b.off || a.z.localeCompare(b.z));
-    return tzList;
+    return zones;
   };
-  const fillTzSelect = (sel, value) => {
-    const frag = document.createDocumentFragment();
-    getTzList().forEach(({ z, off }) => { const o = document.createElement('option'); o.value = z; o.textContent = `(${fmtOffset(off)}) ${z.replace(/_/g, ' ').replace(/\//g, ' / ')}`; frag.appendChild(o); });
-    sel.innerHTML = ''; sel.appendChild(frag); sel.value = value;
-  };
-  $$('select[data-tz-select]').forEach(sel => fillTzSelect(sel, detectedTz));
+  const zoneText = (z, off) => `(${fmtOffset(off)}) ${z.replace(/_/g, ' ').replace(/\//g, ' / ')}`;
+  const tzSelects = $$('select[data-tz-select]');
+  tzSelects.forEach(sel => { sel.innerHTML = ''; sel.add(new Option(zoneText(detectedTz, tzOffsetMin(detectedTz)), detectedTz, true, true)); });
+  if (tzSelects.length) {
+    const names = zoneNames(), rows = []; let i = 0, done = false;
+    const finish = () => {
+      if (done) return; done = true;
+      while (i < names.length) { rows.push({ z: names[i], off: tzOffsetMin(names[i]) }); i++; }
+      rows.sort((a, b) => a.off - b.off || a.z.localeCompare(b.z));
+      tzSelects.forEach(sel => { const keep = sel.value, frag = document.createDocumentFragment(); rows.forEach(r => frag.appendChild(new Option(zoneText(r.z, r.off), r.z))); sel.replaceChildren(frag); sel.value = keep; });
+    };
+    const idle = window.requestIdleCallback || (fn => setTimeout(() => fn({ timeRemaining: () => 8 }), 60));
+    const slice = dl => { if (done) return; const t0 = performance.now(); while (i < names.length && performance.now() - t0 < 12) { rows.push({ z: names[i], off: tzOffsetMin(names[i]) }); i++; } i < names.length ? idle(slice) : finish(); };
+    addEventListener('load', () => setTimeout(() => idle(slice), 1200), { once: true });
+    tzSelects.forEach(sel => ['pointerdown', 'focus'].forEach(ev => sel.addEventListener(ev, finish, { once: true })));
+  }
 
   /* =========================================================
      BOOKING
@@ -377,38 +377,38 @@
     buildFmts();
     if (tzSel) tzSel.addEventListener('change', () => {
       tz = tzSel.value || detectedTz; buildFmts();
-      byDay = {}; slots.forEach(t => { const k = keyFmt.format(t); (byDay[k] = byDay[k] || []).push(t); });
-      chosenDay = null; renderDays();
+      group(); chosenDay = null; renderDays();
       if (!step2.hidden && chosen) summary.textContent = longFmt.format(chosen);
     });
-    let slots = [], byDay = {}, chosenDay = null, chosen = null, live = false;
+    let slots = [], byDay = {}, chosenDay = null, chosen = null, live = false, checking = false;
 
+    // Working days and holidays are checked here as well as in the calendar backend, always in the owner's time zone
+    const openDay = t => {
+      const d = new Date(t + (C.ownerTimeZoneOffset || 0) * 3600e3);
+      return (C.workDays || [1, 2, 3, 4, 5]).includes(d.getUTCDay()) && !(C.daysOff || []).includes(d.toISOString().slice(5, 10)) && !(C.daysOff || []).includes(d.toISOString().slice(0, 10));
+    };
     const localSlots = () => {
       const out = [], now = Date.now(), off = (C.ownerTimeZoneOffset || 0) * 3600e3, step = (C.slotMinutes || 30) * 60e3;
       const earliest = now + (C.minNoticeHours || 4) * 3600e3, latest = now + (C.daysAhead || 21) * 86400e3;
       for (let i = 0; i <= (C.daysAhead || 21) + 1; i++) {
         const d = new Date(now + off + i * 86400e3);
-        if (!(C.workDays || [0, 1, 2, 3, 4, 5, 6]).includes(d.getUTCDay())) continue;
+        if (!openDay(d.getTime() - off)) continue;
         const start = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), C.dayStartHour || 9) - off;
         const end = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), C.dayEndHour || 17) - off;
         for (let t = start; t + step <= end; t += step) if (t >= earliest && t <= latest) out.push(t);
       }
       return out;
     };
-    const load = async () => {
-      timesEl.innerHTML = '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
-      live = false;
-      if (C.endpoint) {
-        try {
-          const now = Date.now();
-          const r = await fetch(`${C.endpoint}?action=slots&start=${now}&end=${now + (C.daysAhead || 21) * 86400e3}`);
-          const j = await r.json();
-          if (j.ok && Array.isArray(j.slots)) { slots = j.slots; live = true; }
-          else throw new Error('bad');
-        } catch (e) { slots = localSlots(); }
-      } else slots = localSlots();
-      byDay = {}; slots.forEach(t => { const k = keyFmt.format(t); (byDay[k] = byDay[k] || []).push(t); });
-      renderDays();
+    const group = () => { byDay = {}; slots.forEach(t => { const k = keyFmt.format(t); (byDay[k] = byDay[k] || []).push(t); }); };
+    const load = async (fresh) => {
+      // The day strip is drawn straight away from the working days; only the times wait for the live calendar
+      slots = localSlots(); group(); live = false; checking = !!C.endpoint; renderDays();
+      if (!C.endpoint) return;
+      try {
+        const list = await window.llSlots(fresh);
+        slots = list.filter(openDay); live = true;
+      } catch (e) { slots = localSlots(); }
+      checking = false; group(); renderDays();
     };
     const renderDays = () => {
       daysEl.innerHTML = '';
@@ -420,7 +420,7 @@
         const b = document.createElement('button'); b.type = 'button'; b.className = 'bk-day'; b.disabled = !has;
         b.setAttribute('aria-pressed', 'false'); b.dataset.key = k;
         b.innerHTML = `<small>${dayFmt.format(t)}</small><b>${numFmt.format(t)}</b><small>${monFmt.format(t)}</small>`;
-        b.setAttribute('aria-label', `${dayFmt.format(t)} ${monFmt.format(t)} ${numFmt.format(t)}${has ? `, ${byDay[k].length} times available` : ', no times'}`);
+        b.setAttribute('aria-label', `${dayFmt.format(t)} ${monFmt.format(t)} ${numFmt.format(t)}${has ? (checking ? '' : `, ${byDay[k].length} times available`) : ', no times'}`);
         b.addEventListener('click', () => pickDay(k));
         daysEl.appendChild(b); if (has && !first) first = k;
       });
@@ -429,7 +429,8 @@
     const pickDay = k => {
       chosenDay = k;
       $$('.bk-day', daysEl).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.key === k)));
-      timesEl.innerHTML = '';
+      if (checking) { timesEl.setAttribute('aria-busy', 'true'); timesEl.innerHTML = '<p class="bk-wait">Checking my live calendar for open times…</p>' + '<div class="skeleton" aria-hidden="true"></div>'.repeat(12); return; }
+      timesEl.removeAttribute('aria-busy'); timesEl.innerHTML = '';
       (byDay[k] || []).forEach(t => {
         const b = document.createElement('button'); b.type = 'button'; b.className = 'bk-time'; b.textContent = timeFmt.format(t); b.setAttribute('aria-pressed', 'false');
         b.addEventListener('click', () => pickTime(t, b)); timesEl.appendChild(b);
@@ -455,7 +456,7 @@
         if (!C.endpoint) throw Object.assign(new Error('offline'), { offline: true });
         const r = await fetch(C.endpoint, { method: 'POST', body: JSON.stringify({ type: 'booking', start: chosen, tz, localLabel: label, ...fd }) });
         const j = await r.json();
-        if (!j.ok) { toast(j.error || 'That time is no longer available.'); btn.disabled = false; lab.textContent = 'Confirm booking'; step2.hidden = true; step1.hidden = false; load(); return; }
+        if (!j.ok) { toast(j.error || 'That time is no longer available.'); btn.disabled = false; lab.textContent = 'Confirm booking'; step2.hidden = true; step1.hidden = false; load(true); return; }
         window.llTrack && llTrack('book_call', { method: 'calendar' });
         show(`<h3>You're booked. See you then.</h3><p><strong>${esc(label)}</strong> (${esc(tz.replace(/_/g, ' '))}). A calendar invite${j.meet ? ' with a Google Meet link' : ''} is on its way to <strong>${esc(fd.email)}</strong>.</p>${j.meet ? `<div class="hero-cta"><a class="btn btn--solid btn--sm" href="${esc(j.meet)}" target="_blank" rel="noopener">Open Meet link</a></div>` : ''}`);
         form.reset();
@@ -506,6 +507,8 @@
     });
   }
 
+  /*@end*/
+
   /* ---------- Free checklist sign-up (separate from the contact form) ---------- */
   const PDF = '/assets/downloads/crm-leak-checklist.pdf';
   $$('[data-lead-magnet]').forEach(f => {
@@ -533,28 +536,14 @@
      MOTION: native and lightweight. Content is visible by default;
      only blocks below the first screen fade in once.
      ========================================================= */
-  const counters = $$('[data-count]');
-  const fmtCount = (el, v) => { const dec = (el.dataset.count.split('.')[1] || '').length; return (dec ? v.toFixed(dec) : Math.round(v).toLocaleString('en-US')) + (el.dataset.suffix || ''); };
-  const runCount = el => {
-    const end = parseFloat(el.dataset.count); if (reduce) { el.textContent = fmtCount(el, end); return; }
-    const t0 = performance.now(), dur = 1400;
-    const step = t => { const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3); el.textContent = fmtCount(el, end * e); if (p < 1) requestAnimationFrame(step); };
-    requestAnimationFrame(step);
-  };
-  if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver(es => es.forEach(en => {
-      if (!en.isIntersecting) return;
-      const el = en.target; io.unobserve(el);
-      if (el.hasAttribute('data-count')) runCount(el);
-      if (el.classList.contains('process')) el.classList.add('is-drawn');
-      el.classList.add('is-visible');
-    }), { rootMargin: '0px 0px -6% 0px' });
-    if (!reduce) $$('[data-reveal], [data-clip], [data-split]').forEach(el => { if (!el.closest('.hero, .page-hero, .art-hero') && el.getBoundingClientRect().top > innerHeight) { el.classList.add('rv'); io.observe(el); } });
-    counters.forEach(el => io.observe(el));
-    $$('.process').forEach(el => io.observe(el));
-  } else counters.forEach(el => { el.textContent = fmtCount(el, parseFloat(el.dataset.count)); });
+  const wide = matchMedia('(min-width: 901px)').matches;
+  if ('IntersectionObserver' in window && !reduce && wide) {
+    const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { io.unobserve(en.target); en.target.classList.add('is-visible'); } }), { rootMargin: '0px 0px -8% 0px' });
+    const seen = new IntersectionObserver((es, o) => { es.forEach(en => { if (!en.isIntersecting && en.boundingClientRect.top > 0) { en.target.classList.add('rv'); io.observe(en.target); } }); o.disconnect(); });
+    $$('main h2, .sec-head .lead, .rv-block').forEach(el => { if (!el.closest('dialog, .prose, .hero, .page-hero')) seen.observe(el); });
+  }
 
-  /* Reading progress bar */
-  const bar = $('.progress');
-  if (bar) { const upd = () => { const m = document.documentElement.scrollHeight - innerHeight; bar.style.transform = `scaleX(${m > 0 ? Math.min(1, scrollY / m) : 0})`; }; addEventListener('scroll', upd, { passive: true }); upd(); }
+  /* Reading progress bar: articles only */
+  const bar = $('.art') && $('.progress');
+  if (bar) { let max = 1; const size = () => { max = Math.max(1, root.scrollHeight - innerHeight); }; const upd = () => { bar.style.transform = `scaleX(${Math.min(1, scrollY / max)})`; }; addEventListener('resize', size); addEventListener('load', () => { size(); upd(); }); addEventListener('scroll', upd, { passive: true }); }
 })();
