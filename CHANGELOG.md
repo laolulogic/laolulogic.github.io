@@ -1,5 +1,13 @@
 # Changelog
 
+## 23 December 2026: visitor statistics
+
+- Google Analytics and Microsoft Clarity are switched on. Both load only after a visitor clicks Accept, and advertising features stay off.
+- The cookie card waits until the visitor scrolls past the first screen, or 12 seconds, so it does not cover the offer. Declining removes any analytics cookies.
+- The privacy page now says that Clarity can replay visits with form entries hidden.
+- Nothing else on the website changed.
+- To undo: `git revert` this commit and push. The state before it is commit `279028e`.
+
 ## 22 December 2026: agency pass
 
 Started from commit `fc550b3`. Approved by Laolu and published the same day.

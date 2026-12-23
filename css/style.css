@@ -1104,6 +1104,7 @@ a.chip:hover { border-color: var(--ink); }
 .consent p { margin: 0 0 .9rem; font-size: .88rem; color: var(--ink-2); line-height: 1.5; }
 .consent p a { text-decoration: underline; text-underline-offset: 3px; }
 .consent div { display: flex; gap: .5rem; }
+.consent .btn--line { background: transparent; }
 @media (max-width: 560px) { .consent { left: .75rem; right: .75rem; max-width: none; bottom: 5.2rem; } }
 
 /* Free checklist card */

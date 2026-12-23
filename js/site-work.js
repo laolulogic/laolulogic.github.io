@@ -6,8 +6,8 @@ email: 'laolulogic@gmail.com',
 whatsapp: '2349169731457',          // international format, digits only
 phoneDisplay: '+234 916 973 1457',
 // Visitor analytics (free). Paste your IDs to switch them on; they only load after a visitor accepts.
-ga4: '',                            // Google Analytics 4 Measurement ID, e.g. 'G-XXXXXXXXXX'
-clarity: '',                        // Microsoft Clarity project ID, e.g. 'abcd1234ef'
+ga4: 'G-HVP9XM6ZR2',                // Google Analytics 4 Measurement ID, e.g. 'G-XXXXXXXXXX'
+clarity: 'zx4vxxms8j',              // Microsoft Clarity project ID, e.g. 'abcd1234ef'
 // Booking availability (used for the slot picker; the backend also checks your Google Calendar)
 ownerTimeZoneOffset: 1,             // Africa/Lagos = UTC+1, no daylight saving
 dayStartHour: 7,                    // 07:00 Lagos
@@ -572,10 +572,12 @@ if (loaded) return; loaded = true;
 if (C.ga4) {
 const s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(C.ga4); document.head.appendChild(s);
 window.dataLayer = window.dataLayer || []; window.gtag = function () { dataLayer.push(arguments); };
-gtag('js', new Date()); gtag('config', C.ga4, { anonymize_ip: true });
+gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted' });
+gtag('js', new Date()); gtag('config', C.ga4, { allow_google_signals: false, allow_ad_personalization_signals: false });
 }
 if (C.clarity) {
 (function (c, l, a, r, i, t, y) { c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); }; t = l.createElement(r); t.async = 1; t.src = 'https://www.clarity.ms/tag/' + i; y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y); })(window, document, 'clarity', 'script', C.clarity);
+clarity('consentv2', { ad_Storage: 'denied', analytics_Storage: 'granted' });
 }
 };
 // Count the clicks that matter: WhatsApp, email, phone, booking links
@@ -587,6 +589,11 @@ else if (h.startsWith('mailto:')) llTrack('click_email', { page: location.pathna
 else if (h.startsWith('tel:')) llTrack('click_call', { page: location.pathname });
 else if (h.includes('#book')) llTrack('click_book_call', { page: location.pathname });
 });
+// Remove analytics cookies when a visitor changes their mind
+const clear = () => document.cookie.split(';').forEach(c => {
+const n = c.split('=')[0].trim(); if (!/^(_ga|_clck|_clsk)/.test(n)) return;
+['', '; domain=' + location.hostname, '; domain=.' + location.hostname].forEach(d => { document.cookie = n + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/' + d; });
+});
 // Small, non-blocking consent card
 let card;
 const show = () => {
@@ -597,7 +604,7 @@ card.innerHTML = '<p>I use privacy-friendly analytics to see which pages help vi
 card.addEventListener('click', e => {
 const b = e.target.closest('[data-c]'); if (!b) return;
 const yes = b.dataset.c === 'yes'; set(yes ? 'granted' : 'denied'); card.classList.remove('is-on');
-if (yes) load(); else if (loaded) location.reload();
+if (yes) load(); else { clear(); if (loaded) location.reload(); }
 });
 document.body.appendChild(card);
 }
@@ -606,7 +613,14 @@ requestAnimationFrame(() => card.classList.add('is-on'));
 document.querySelectorAll('[data-cookie-settings]').forEach(b => { if (!enabled) { b.previousSibling && b.previousSibling.nodeType === 3 && b.previousSibling.remove(); b.remove(); } else b.addEventListener('click', show); });
 if (!enabled) return;
 const c = get();
+if (c === 'denied') clear(); // also catches cookies rewritten while the page was closing
 if (c === 'granted') load();
-else if (c !== 'denied') setTimeout(show, 1800);
+else if (c !== 'denied') {
+// Ask once the first screen has been read, so the card never covers the offer
+const ask = () => { removeEventListener('scroll', on); clearTimeout(t); if (!get()) show(); };
+const on = () => { if (scrollY > innerHeight * .6) ask(); };
+const t = setTimeout(ask, 12000);
+addEventListener('scroll', on, { passive: true });
+}
 })();
 ;

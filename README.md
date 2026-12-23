@@ -45,10 +45,10 @@ Never edit the finished `.html` files in the root, `blog/` or `case-studies/`. T
 If you prefer the meta tag method, paste the code into `$GOOGLE_VERIFY` or `$BING_VERIFY` at the top of `build.ps1` and rebuild.
 
 ## Visitor statistics (both free)
-- **Google Analytics 4:** https://analytics.google.com > *Admin > Create property > Data stream > Web*. Copy the ID that starts with `G-` into `ga4` in `js/config.js`.
-- **Microsoft Clarity:** https://clarity.microsoft.com > *New project*. Copy the project ID into `clarity` in `js/config.js`.
+- **Google Analytics 4:** on. The ID is `ga4` in `js/config.js`. Reports: https://analytics.google.com
+- **Microsoft Clarity:** on. The ID is `clarity` in `js/config.js`. Recordings: https://clarity.microsoft.com
 
-Rebuild and publish. The cookie banner appears by itself once an ID is present, and nothing loads until a visitor accepts.
+The cookie card appears after the first screen, and nothing loads until a visitor accepts. To switch a tool off, empty its ID, rebuild and publish.
 
 ## Go back to an earlier version
 See the rollback section at the end of `CHANGELOG.md`.
