@@ -121,7 +121,7 @@ function Get-Header($active) {
 @"
 <header class="site-header">
   <div class="container nav">
-    <a href="/" class="brand" aria-label="Laolu Logic, home">$mark<span><b>Laolu</b><em>Logic</em></span></a>
+    <a href="/" class="brand" aria-label="LaoluLogic, home">$mark<span><b>Laolu</b><em>Logic</em></span></a>
     <nav aria-label="Main"><ul class="nav-links">$links</ul></nav>
     <div class="nav-actions">
       <button class="icon-btn theme-toggle" type="button" aria-label="Switch to dark mode"><svg class="i-moon"><use href="/assets/icons.svg#moon"/></svg><svg class="i-sun"><use href="/assets/icons.svg#sun"/></svg></button>
@@ -201,7 +201,7 @@ $footer = @"
     </div>
     <div class="f-top">
       <div>
-        <a href="/" class="brand" aria-label="Laolu Logic, home">$mark<span><b>Laolu</b><em>Logic</em></span></a>
+        <a href="/" class="brand" aria-label="LaoluLogic, home">$mark<span><b>Laolu</b><em>Logic</em></span></a>
         <p>CRM and AI automation for businesses that live on follow-up. Deep real estate CRM experience, certified on the platforms I build on.</p>
         <div class="socials">
           <a href="https://www.linkedin.com/in/ibrahim-awosanya" target="_blank" rel="noopener" aria-label="LinkedIn"><i style="--logo:url(/assets/logos/linkedin.svg)"></i></a>

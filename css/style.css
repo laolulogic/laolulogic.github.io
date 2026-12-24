@@ -13,8 +13,8 @@
   --signal: #34d399;
   --amber: #f5b544;
 
-  --f-sans: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --f-serif: 'Instrument Serif', Georgia, serif;
+  --f-sans: 'Geist', 'Geist Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --f-serif: 'Instrument Serif', 'Instrument Fallback', Georgia, serif;
   --f-mono: 'Geist Mono', ui-monospace, monospace;
 
   --r-sm: 10px;

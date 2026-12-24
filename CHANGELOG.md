@@ -10,6 +10,7 @@ Started from commit `f0cf1d5`. Asked for by Laolu the same day.
 - About has a new section, *Same name, different person*, and FAQ has *About Laolu Logic*. `llms.txt` says the same.
 - The old github.io address sends visitors to the same page on laolulogic.com.
 - The sitemap shows the date a page's own text last changed (`src/build/lastmod.json`), not the date of the last build.
+- Follow-up the same day: stand-in fonts sized to match the real ones, so the page no longer jumps while the fonts load (About shifted by 0.13 on slow phones, now 0).
 
 ### Claims that could not be backed up
 - "80+ projects delivered" is now "50+ paid client jobs in 2026". The earnings log supports 58.
