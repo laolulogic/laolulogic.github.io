@@ -17,7 +17,9 @@ Never edit the finished `.html` files in the root, `blog/` or `case-studies/`. T
 | `js/main.js`, `js/fx.js` | Booking, forms and interactions |
 | `js/config.js` | Contact details, **working days, days off**, booking hours, analytics IDs |
 | `build.ps1` | Header, footer, structured data, sitemap, search engine codes |
-| `llms.txt` | Plain-text summary for AI assistants. Keep it in line with the About page |
+| `llms.txt` | Plain-text summary for AI assistants. Keep it in line with the About page. The article list at the end is written by the build |
+| `docs/PUBLISHING.md` | How articles are scheduled, and the weekly query check |
+| `docs/DOMAIN-EMAIL.md` | Moving to an address at laolulogic.com |
 
 `backend/` (booking and forms script) is private and is never uploaded.
 

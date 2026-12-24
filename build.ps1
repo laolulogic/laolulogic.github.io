@@ -12,7 +12,13 @@ $utf8 = New-Object System.Text.UTF8Encoding $false
 # Search engine ownership tags: paste only the content="..." value, then rebuild. Empty = nothing is added.
 $GOOGLE_VERIFY = ''     # Google Search Console > Add property (URL prefix) > HTML tag
 $BING_VERIFY   = ''     # Bing Webmaster Tools > Add site > HTML Meta Tag (or just import from Search Console)
-$TODAY = (Get-Date).ToString('yyyy-MM-dd')
+$TODAY = (Get-Date).ToUniversalTime().AddHours(1).ToString('yyyy-MM-dd')   # Lagos date, also when GitHub builds the site
+
+# The public contact address. To move to a domain address, follow docs/DOMAIN-EMAIL.md first, then change this one line and rebuild.
+$EMAIL = 'laolulogic@gmail.com'
+
+# Case studies that are my own builds or templates, not work for one named client. Everything else in work.html is a client project.
+$BUILDS = @('klaviyo-ecom','ai-email-triage','lead-validation','ai-booking-agents','hubspot-scoring','outbound-engine','content-engine','rag-docs','airtable-ops','ghl-missed-call','ghl-ai-nurture','ghl-mortgage','ghl-onboarding')
 
 # ---- Speed: bundle + minify CSS (fonts.css + style.css -> css/site.css) and JS (config, main, fx, track -> js/site.js).
 # Edit the source files as usual; the build regenerates the bundles. ?v= is a content hash so visitors never get a stale copy.
@@ -39,6 +45,7 @@ foreach ($k in 'core', 'work', 'contact') {
   $txt = [regex]::Replace($jsSrc, '(?s)/\*@only (\w+)\*/(.*?)/\*@end\*/', { param($m) if ($m.Groups[1].Value -eq $keep) { $m.Groups[2].Value } else { '' } })
   $txt = [regex]::Replace($txt, '(?m)^[ \t]*/\*[^\r\n]*\*/[ \t]*\r?$', '')
   $txt = [regex]::Replace($txt, '(?m)^\s+', '')
+  $txt = $txt.Replace('laolulogic@gmail.com', $EMAIL)
   $name = if ($k -eq 'core') { 'site.js' } else { "site-$k.js" }
   [IO.File]::WriteAllText((Join-Path $Root "js\$name"), $txt, $utf8)
   $jsFor[$k] = $name; $jsVer[$k] = Short-Hash $txt; $jsWords[$k] = $txt
@@ -56,16 +63,31 @@ $nav = @(
 
 $mark = '<svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><rect class="m-bg" width="40" height="40" rx="11"/><path class="m-l" d="M12 9.5v14h9" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path class="m-l" d="M19 16.5v14h9" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle class="m-n1" cx="12" cy="9.5" r="2.7"/><circle class="m-n2" cx="28" cy="30.5" r="2.7"/></svg>'
 
-$creds = @('HighLevel Certified Admin|HighLevel','HighLevel AI Employee Certification|HighLevel','HubSpot Digital Marketing Certification|HubSpot Academy','HubSpot Marketing Software Certification|HubSpot Academy','HubSpot Revenue Operations (RevOps) Certification|HubSpot Academy','Zapier Certified|Zapier','Make Academy Certification|Make','n8n Course Certification|n8n','Klaviyo Academy Certification|Klaviyo','Zoho CRM Certification|Zoho','Airtable Builder Certification|Airtable') | ForEach-Object { $n, $o = $_.Split('|'); '{"@type":"EducationalOccupationalCredential","credentialCategory":"certification","name":"' + $n + '","recognizedBy":{"@type":"Organization","name":"' + $o + '"}}' }
+$creds = @('HighLevel Certified Admin|HighLevel','HighLevel Certified AI Employee|HighLevel','HubSpot Digital Marketing Certification|HubSpot Academy','HubSpot Marketing Software Certification|HubSpot Academy','HubSpot Revenue Operations (RevOps) Certification|HubSpot Academy','Zapier Certified|Zapier','Make Intermediate Certification|Make','n8n Academy Certified: Advanced AI & API Integrations|n8n','Klaviyo Academy Certification|Klaviyo','Zoho CRM Certification|Zoho','Airtable Builder Certification|Airtable') | ForEach-Object { $n, $o = $_.Split('|'); '{"@type":"EducationalOccupationalCredential","credentialCategory":"certification","name":"' + $n + '","recognizedBy":{"@type":"Organization","name":"' + $o + '"}}' }
 
-# TODO (Laolu): X and GitHub profiles are not listed. Send the exact URLs and they go into both sameAs lists below.
+# Who is who. The business and the person are two separate entities that point at each other.
+# Profiles checked on 24 December 2026. x.com/laolulogic does not exist, so the real X profile is used.
+# LinkedIn, Upwork, Facebook and X are profiles of the person, in his own name. The GitHub organisation belongs to the brand. Keeping them apart is what stops the two being mixed up.
+$personLinks = '"https://www.linkedin.com/in/ibrahim-awosanya","https://www.upwork.com/freelancers/~01319b2bfa0f24446a","https://www.facebook.com/laolulogic","https://x.com/IbrahimAwosanya"'
+$brandLinks = '"https://github.com/laolulogic"'
 $baseGraph = @"
 {"@context":"https://schema.org","@graph":[
- {"@type":["Organization","ProfessionalService"],"@id":"$SITE/#business","name":"Laolu Logic","url":"$SITE/","logo":"$SITE/assets/img/logo.png","image":"$SITE/assets/img/og.png","alternateName":"Laolu","description":"CRM architecture, revenue operations, AI automation and AI voice systems for service businesses worldwide, with deep real estate CRM experience.","email":"laolulogic@gmail.com","telephone":"+2349169731457","areaServed":"Worldwide","founder":{"@id":"$SITE/#person"},"sameAs":["https://www.linkedin.com/in/ibrahim-awosanya","https://www.facebook.com/laolulogic","https://www.upwork.com/freelancers/~01319b2bfa0f24446a"],"knowsAbout":["CRM implementation","AI automation","Follow Up Boss","Lofty CRM","GoHighLevel","BoldTrail","kvCORE","HubSpot","Zapier","Make.com","n8n","Vapi","Retell AI","CRM migration","Real estate CRM","AI voice agents","Email marketing automation","SMS automation","A2P 10DLC","Database reactivation","Lead routing"]},
- {"@type":"Person","@id":"$SITE/#person","name":"Ibrahim Awosanya","alternateName":["Laolu","Laolu Awosanya","Laolu Logic"],"jobTitle":"CRM & AI Automation Specialist","description":"Ibrahim Awosanya, known as Laolu, is the person behind Laolu Logic. He designs and builds CRM systems, automations and AI voice agents for service businesses worldwide.","url":"$SITE/about","image":"$SITE/assets/img/laolu-portrait.png","worksFor":{"@id":"$SITE/#business"},"affiliation":{"@type":"CollegeOrUniversity","name":"LASUSTECH"},"knowsAbout":["CRM architecture","Revenue operations","Workflow automation","AI voice agents","Real estate CRM"],"sameAs":["https://www.linkedin.com/in/ibrahim-awosanya","https://www.facebook.com/laolulogic","https://www.upwork.com/freelancers/~01319b2bfa0f24446a"],"hasCredential":[$($creds -join ',')]},
- {"@type":"WebSite","@id":"$SITE/#website","url":"$SITE/","name":"Laolu Logic","publisher":{"@id":"$SITE/#business"},"inLanguage":"en"}
+ {"@type":["Organization","ProfessionalService"],"@id":"$SITE/#business","name":"Laolu Logic","alternateName":["LaoluLogic","laolulogic.com"],"url":"$SITE/","logo":{"@type":"ImageObject","@id":"$SITE/#logo","url":"$SITE/assets/img/icon-512.png","contentUrl":"$SITE/assets/img/icon-512.png","width":512,"height":512,"caption":"Laolu Logic"},"image":"$SITE/assets/img/og.png","slogan":"CRM and AI automation that follows up for you","description":"Laolu Logic is the CRM and AI automation practice of Ibrahim Awosanya. It designs and builds CRM systems, workflow automation and AI voice agents for service businesses worldwide, with real estate as its deepest specialism.","disambiguatingDescription":"A CRM and AI automation practice founded by Ibrahim Awosanya. Not related to the musicians and artists named Laolu, to the rapper Louis Logic or to the packaging company Laulogic.","foundingDate":"2026-01","email":"$EMAIL","telephone":"+2349169731457","areaServed":"Worldwide","founder":{"@id":"$SITE/#person"},"contactPoint":{"@type":"ContactPoint","contactType":"sales","email":"$EMAIL","telephone":"+2349169731457","url":"$SITE/contact","availableLanguage":"English"},"sameAs":[$brandLinks],"knowsAbout":["CRM implementation","AI automation","Follow Up Boss","Lofty CRM","GoHighLevel","BoldTrail","kvCORE","HubSpot","Zapier","Make.com","n8n","Vapi","Retell AI","CRM migration","Real estate CRM","AI voice agents","Email marketing automation","SMS automation","A2P 10DLC","Database reactivation","Lead routing"]},
+ {"@type":"Person","@id":"$SITE/#person","name":"Ibrahim Awosanya","givenName":"Ibrahim","familyName":"Awosanya","alternateName":["Laolu","Laolu Awosanya","Ibrahim Laolu Awosanya"],"jobTitle":"CRM and AI Automation Engineer","description":"Ibrahim Awosanya, known to clients as Laolu, is the founder of Laolu Logic. He designs and builds CRM systems, automations and AI voice agents for service businesses worldwide.","disambiguatingDescription":"The CRM and AI automation engineer who founded Laolu Logic and studies Mechatronics Engineering at LASUSTECH. Other people named Ibrahim Awosanya work in accounting, retail software and other fields.","url":"$SITE/about","mainEntityOfPage":"$SITE/about","image":"$SITE/assets/img/laolu-portrait.png","worksFor":{"@id":"$SITE/#business"},"affiliation":{"@type":"CollegeOrUniversity","name":"Lagos State University of Science and Technology","alternateName":"LASUSTECH"},"knowsAbout":["CRM architecture","Revenue operations","Workflow automation","AI voice agents","Real estate CRM"],"sameAs":[$personLinks],"hasCredential":[$($creds -join ',')]},
+ {"@type":"WebSite","@id":"$SITE/#website","url":"$SITE/","name":"Laolu Logic","alternateName":["LaoluLogic","laolulogic.com"],"publisher":{"@id":"$SITE/#business"},"inLanguage":"en"}
 ]}
 "@
+$authorLd = '{"@type":"Person","@id":"' + $SITE + '/#person","name":"Ibrahim Awosanya","url":"' + $SITE + '/about"}'
+
+# Moving row of platform names. Two identical halves, so the loop has no jump; the second half is hidden from screen readers.
+# It stops on hover, on keyboard focus, with the pause button and for visitors who prefer reduced motion.
+# The fading edges and paired tracks follow a common open-source pattern (Uiverse, MIT). Written for this site, no library.
+function Marquee([string]$label, [string]$items, [string]$link = '') {
+  $li = ($items -split ',' | ForEach-Object { $n, $logo = $_.Trim().Split('|'); if ($logo) { "<li><i style=""--logo:url(/assets/logos/$logo.svg)""></i>$n</li>" } else { "<li>$n</li>" } }) -join ''
+  "<div class=""mq"" data-mq><div class=""container mq-head""><p>$label</p><span>$link<button type=""button"" class=""mq-btn"" data-mq-btn aria-pressed=""false""><span>Pause</span></button></span></div><div class=""mq-view""><ul>$li</ul><ul aria-hidden=""true"">$li</ul></div></div>"
+}
+$mqHome = Marquee 'Platforms I build on' 'Follow Up Boss,Lofty,GoHighLevel,HubSpot|hubspot,BoldTrail,Zapier|zapier,Make|make,n8n|n8n,Vapi,Retell AI,OpenAI|openai,Zoho|zoho,Twilio|twilio,Klaviyo,Airtable|airtable,Google Sheets|googlesheets' '<a class="link" href="/services#stack">Full tool stack</a>'
+$mqRealEstate = Marquee 'Real estate CRMs and lead sources I work with' 'Follow Up Boss,Lofty,BoldTrail,kvCORE,GoHighLevel,Sierra Interactive,CINC,REsimpli,Zillow,Realtor.com,Meta Lead Ads|meta,Twilio|twilio'
 
 function Enc($s) { [System.Net.WebUtility]::HtmlEncode($s) }
 function Txt($html) { [System.Net.WebUtility]::HtmlDecode(([regex]::Replace([string]$html, '<[^>]+>', ' ') -replace '\s+', ' ').Trim()) }
@@ -184,6 +206,9 @@ $footer = @"
         <div class="socials">
           <a href="https://www.linkedin.com/in/ibrahim-awosanya" target="_blank" rel="noopener" aria-label="LinkedIn"><i style="--logo:url(/assets/logos/linkedin.svg)"></i></a>
           <a href="https://www.upwork.com/freelancers/~01319b2bfa0f24446a" target="_blank" rel="noopener" aria-label="Upwork"><i style="--logo:url(/assets/logos/upwork.svg)"></i></a>
+          <a href="https://www.facebook.com/laolulogic" target="_blank" rel="noopener" aria-label="Facebook"><i style="--logo:url(/assets/logos/facebook.svg)"></i></a>
+          <a href="https://x.com/IbrahimAwosanya" target="_blank" rel="noopener" aria-label="X"><i style="--logo:url(/assets/logos/x.svg)"></i></a>
+          <a href="https://github.com/laolulogic" target="_blank" rel="noopener" aria-label="GitHub"><i style="--logo:url(/assets/logos/github.svg)"></i></a>
           <a href="https://wa.me/2349169731457" target="_blank" rel="noopener" aria-label="WhatsApp"><i style="--logo:url(/assets/logos/whatsapp.svg)"></i></a>
           <a href="mailto:laolulogic@gmail.com" aria-label="Email laolulogic@gmail.com"><svg aria-hidden="true"><use href="/assets/icons.svg#mail"/></svg></a>
         </div>
@@ -245,6 +270,10 @@ function Write-Page($meta, [string]$body, [string]$outRel) {
   if ($GOOGLE_VERIFY) { $extraHead += "`n  <meta name=""google-site-verification"" content=""$GOOGLE_VERIFY"">" }
   if ($BING_VERIFY)   { $extraHead += "`n  <meta name=""msvalidate.01"" content=""$BING_VERIFY"">" }
   $foot = if ($body -match 'class="section (?:band|invert) big-cta') { [regex]::Replace($footer, '(?s)\s*<div class="f-cta">.*?</div>\s*</div>', '', 1) } else { $footer }
+  if ($schemaTags.Contains('"__CASELIST__"')) {
+    $n = 0; $li = ($cases | ForEach-Object { $n++; '{"@type":"ListItem","position":' + $n + ',"url":"' + $SITE + '/case-studies/' + $_.slug + '","name":' + ($_.title | ConvertTo-Json) + '}' }) -join ','
+    $schemaTags = $schemaTags.Replace('"__CASELIST__"', '{"@type":"ItemList","numberOfItems":' + $n + ',"itemListElement":[' + $li + ']}')
+  }
   $html = @"
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
@@ -265,7 +294,11 @@ function Write-Page($meta, [string]$body, [string]$outRel) {
   <meta property="og:image" content="$ogImg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="$title">
+  <meta property="og:locale" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@IbrahimAwosanya">
+  <meta name="twitter:creator" content="@IbrahimAwosanya">
   <meta name="twitter:title" content="$title">
   <meta name="twitter:description" content="$desc">
   <meta name="twitter:image" content="$ogImg">$extraHead
@@ -274,7 +307,7 @@ function Write-Page($meta, [string]$body, [string]$outRel) {
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
   <link rel="alternate" type="application/rss+xml" title="Laolu Logic blog" href="$SITE/blog/feed.xml">
-  <script>(function(){try{var t=localStorage.getItem('ll-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t)}catch(e){}})()</script>
+  <script>if(location.hostname==='laolulogic.github.io')location.replace('$SITE'+location.pathname+location.search+location.hash);(function(){try{var t=localStorage.getItem('ll-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t)}catch(e){}})()</script>
   <style>__CSS__</style>$preload
   $schemaTags
 </head>
@@ -309,6 +342,7 @@ $foot
   $waUrl = 'https://wa.me/2349169731457?text=' + [uri]::EscapeDataString($wa)
   $html = [regex]::Replace($html, 'https://wa\.me/2349169731457(?:\?text=[^"]*)?"', { param($m) $waUrl + '"' })
   if ($meta.noindex) { $html = [regex]::Replace($html, '\s*<link rel="canonical"[^>]*>', '') }
+  $html = $html.Replace('<!--MARQUEE_HOME-->', $mqHome).Replace('<!--MARQUEE_RE-->', $mqRealEstate).Replace('laolulogic@gmail.com', $EMAIL)
   $html = (Fix-Urls $html).Replace('__CSS__', [CssPurge]::Run($cssBundle, $html, $jsWords[$kind]))
   [IO.File]::WriteAllText($out, $html, $utf8)
 }
@@ -377,13 +411,14 @@ function Src-Set([string]$src, [string]$sizes = '(max-width: 640px) 92vw, (max-w
   $sm = $src -replace '^assets/cover/', 'assets/cover/sm/'
   if ($sm -ne $src -and (Test-Path (Join-Path $Root $sm.Replace('/', '\')))) { " srcset=""/$sm 720w, /$src 1440w"" sizes=""$sizes""" } else { '' }
 }
-function Post-Row($p) { "<a class=""post-row"" href=""/blog/$($p.slug)""><b>$(Enc $p.h1)</b><span>$(Enc $p.category), $($p.minutes) min read</span></a>" }
+function Post-Date($p) { "<time datetime=""$($p.date)"">$(([datetime]$p.date).ToString('MMM d, yyyy', [Globalization.CultureInfo]::InvariantCulture))</time>" }
+function Post-Row($p) { "<a class=""post-row"" href=""/blog/$($p.slug)""><b>$(Enc $p.h1)</b><span>$(Enc $p.category), $(Post-Date $p)</span></a>" }
 function Post-Card($p, [string]$cls = '') {
-  "<a class=""post-card $cls"" href=""/blog/$($p.slug)"" data-cat=""$($p.catSlug)""><span class=""post-media""><img src=""/$($p.cover)"" alt=""$(Enc $p.coverAlt)"" width=""1440"" height=""900"" loading=""lazy"" decoding=""async""$(Src-Set $p.cover)></span><span class=""post-body""><span class=""post-cat"">$(Enc $p.category)</span><b>$(Enc $p.h1)</b><span class=""post-ex"">$(Enc (Clip $p.description 150))</span><span class=""post-meta"">$($p.minutes) min read</span></span></a>"
+  "<a class=""post-card $cls"" href=""/blog/$($p.slug)"" data-cat=""$($p.catSlug)""><span class=""post-media""><img src=""/$($p.cover)"" alt=""$(Enc $p.coverAlt)"" width=""1440"" height=""900"" loading=""lazy"" decoding=""async""$(Src-Set $p.cover)></span><span class=""post-body""><span class=""post-cat"">$(Enc $p.category)</span><b>$(Enc $p.h1)</b><span class=""post-ex"">$(Enc (Clip $p.description 150))</span><span class=""post-meta"">$(Post-Date $p) &middot; $($p.minutes) min read</span></span></a>"
 }
 function Case-Card($c) {
-  $img = if ($c.cover) { "<img src=""/$($c.cover)"" alt="""" width=""1440"" height=""900"" loading=""lazy"" decoding=""async""$(Src-Set $c.cover)>" } else { "<span class=""post-mock"">$($c.mock)</span>" }
-  "<a class=""post-card"" href=""/case-studies/$($c.slug)""><span class=""post-media"">$img</span><span class=""post-body""><span class=""post-cat"">Case study &middot; $(Enc $c.platforms)</span><b>$(Enc $c.title)</b><span class=""post-ex"">$(Enc (Clip $c.summary 140))</span><span class=""post-meta"">$(Enc $c.client)</span></span></a>"
+  $img = if ($c.cover) { "<img src=""/$($c.cover)"" alt="""" width=""1440"" height=""900"" loading=""lazy"" decoding=""async""$(Src-Set $c.cover)>" } else { "<span class=""post-mock"">$($c.mock)</span><span class=""ill"">Illustration</span>" }
+  "<a class=""post-card"" href=""/case-studies/$($c.slug)""><span class=""post-media"">$img</span><span class=""post-body""><span class=""post-cat"">$(if ($BUILDS -contains $c.slug) { 'System build' } else { 'Client project' }) &middot; $(Enc $c.platforms)</span><b>$(Enc $c.title)</b><span class=""post-ex"">$(Enc (Clip $c.summary 140))</span><span class=""post-meta"">$(Enc $c.client)</span></span></a>"
 }
 
 # =====================================================================
@@ -404,9 +439,10 @@ if (Test-Path $blogDir) {
     $p | Add-Member -NotePropertyName catSlug -NotePropertyValue (Slug $p.category) -Force
     if (-not $p.date) { throw "Add a real publish date (yyyy-mm-dd) to $($f.Name)" }
     if (-not $p.updated) { $p | Add-Member -NotePropertyName updated -NotePropertyValue $p.date -Force }
+    if ($p.date -gt $TODAY) { "scheduled for $($p.date): $($f.Name)"; continue }   # waits for its day, see docs/PUBLISHING.md
     $posts += $p
   }
-  $posts = @($posts | Sort-Object @{ e = { $_.order }; a = $true })
+  $posts = @($posts | Sort-Object @{ e = { $_.date }; Descending = $true }, @{ e = { [int]$_.order }; Ascending = $true })
 }
 
 # =====================================================================
@@ -465,14 +501,15 @@ Get-ChildItem (Join-Path $Root 'src\pages') -Filter *.html | ForEach-Object {
 # =====================================================================
 $allKpiRx = '<div><strong>(.*?)</strong><span>(.*?)</span></div>'
 foreach ($c in $cases) {
+  $isBuild = $BUILDS -contains $c.slug
   $cr = Crumbs @(@('Home', '/'), @('Case studies', '/work'), @($c.title, $null))
   # cover: the real screenshot, whole, with zoom; or the illustrated panel
   $img = [regex]::Match([string]$c.hero, 'src="([^"]+)"').Groups[1].Value
   if ($img) {
-    $cover = "<figure class=""art-shot""><div class=""art-shot-bar""><i></i><i></i><i></i><span>$(Enc $c.platforms)</span></div><button class=""art-shot-img"" type=""button"" data-zoom=""/$img"" aria-label=""Zoom screenshot""><img src=""/$img"" alt=""$(Enc $c.title): workflow screenshot"" decoding=""async"" fetchpriority=""high""></button><figcaption><span>Real build screenshot</span><span>Client details removed</span></figcaption></figure>"
+    $cover = "<figure class=""art-shot""><div class=""art-shot-bar""><i></i><i></i><i></i><span>$(Enc $c.platforms)</span></div><button class=""art-shot-img"" type=""button"" data-zoom=""/$img"" aria-label=""Zoom screenshot""><img src=""/$img"" alt=""$(Enc $c.title): workflow screenshot"" decoding=""async"" fetchpriority=""high""></button><figcaption><span>Screenshot of the build</span><span>$(if ($isBuild) { 'Shown with example data' } else { 'Client details removed' })</span></figcaption></figure>"
   } else {
     $mk = Get-DivBlock ([string]$c.hero) '<div class="mock">'
-    $cover = "<figure class=""art-shot art-shot--mock""><div class=""mock"">$mk</div></figure>"
+    $cover = "<figure class=""art-shot art-shot--mock""><div class=""mock"">$mk</div><figcaption><span>Illustration of the build, not a screenshot</span><span>Client screens stay private</span></figcaption></figure>"
   }
   $kp = if ($c.kpis) { $c.kpis } else { $c.cardKpis }
   $kpiHtml = ''
@@ -496,12 +533,12 @@ foreach ($c in $cases) {
   $rel = @($cases | Where-Object { $_.slug -ne $c.slug -and ([string]$_.cat).Split(' ') -contains $first } | Select-Object -First 3)
   if ($rel.Count -lt 3) { $rel += @($cases | Where-Object { $_.slug -ne $c.slug -and $rel.slug -notcontains $_.slug } | Select-Object -First (3 - $rel.Count)) }
   $chips = (($c.platforms -split ' · ') | Where-Object { $_ } | ForEach-Object { "<span class=""chip"">$(Enc $_)</span>" }) -join ''
-  $metaRow = "<span><svg><use href=""/assets/icons.svg#user-check""/></svg>$(Enc $c.client)</span>" + $(if ($c.scope) { "<span><svg><use href=""/assets/icons.svg#clock""/></svg>$(Enc $c.scope)</span>" } else { '' }) + "<span><svg><use href=""/assets/icons.svg#star""/></svg>Real client project</span>"
+  $metaRow = "<span><svg><use href=""/assets/icons.svg#user-check""/></svg>$(Enc $c.client)</span>" + $(if ($c.scope) { "<span><svg><use href=""/assets/icons.svg#clock""/></svg>$(Enc $c.scope)</span>" } else { '' }) + $(if ($isBuild) { "<span>My own build or template, not work for one named client</span>" } else { '' })
   $desc = Clip ("$($c.title). " + (Txt $c.lead)) 158
   $coverAbs = if ($c.cover) { "$SITE/$($c.cover)" } else { "$SITE/assets/img/og.png" }
-  $articleLd = '{"@context":"https://schema.org","@type":"Article","headline":' + ($c.title | ConvertTo-Json) + ',"description":' + ($desc | ConvertTo-Json) + ',"image":"' + $coverAbs + '","datePublished":"2026-11-17","author":{"@id":"' + $SITE + '/#person"},"publisher":{"@id":"' + $SITE + '/#business"},"mainEntityOfPage":"' + $SITE + '/case-studies/' + $c.slug + '","articleSection":"Case studies","about":' + ($c.platforms | ConvertTo-Json) + '}'
+  $articleLd = '{"@context":"https://schema.org","@type":"Article","headline":' + ($c.title | ConvertTo-Json) + ',"description":' + ($desc | ConvertTo-Json) + ',"image":"' + $coverAbs + '","datePublished":"2026-11-17","author":' + $authorLd + ',"publisher":{"@id":"' + $SITE + '/#business"},"mainEntityOfPage":"' + $SITE + '/case-studies/' + $c.slug + '","articleSection":"Case studies","about":' + ($c.platforms | ConvertTo-Json) + '}'
   $a = @{
-    kind = 'case'; crumbs = $cr.html; kicker = "<span class=""chip chip--accent"">Case study</span>$chips"
+    kind = 'case'; crumbs = $cr.html; kicker = "<span class=""chip chip--accent"">$(if ($isBuild) { 'System build' } else { 'Client project' })</span>$chips"
     title = Enc $c.title; dek = $c.lead; meta = $metaRow; cover = $cover; kpis = $kpiHtml; toc = $toc.toc
     asideTitle = 'Want results like these?'; body = $body
     relatedTitle = 'More case studies'; related = (($rel | ForEach-Object { Case-Card $_ }) -join ''); allHref = '/work'; allLabel = 'All case studies'
@@ -528,16 +565,23 @@ foreach ($p in $posts) {
   }
   $author = "<div class=""art-author""><img src=""/assets/img/laolu-portrait-480.webp"" alt=""Ibrahim 'Laolu' Awosanya"" width=""72"" height=""72"" loading=""lazy""><div><p class=""art-author-h"">Written by Ibrahim Awosanya (Laolu)</p><p>CRM &amp; AI automation specialist, certified across HighLevel, HubSpot, Zapier, Make, n8n and more. I build CRMs and automations that follow up on every lead. <a class=""link"" href=""/about"">More about me</a></p></div></div>"
   $endCta = "<div class=""art-end-cta""><h2 class=""no-toc"">$($p.ctaTitle)</h2><p>$($p.ctaText)</p><div class=""hero-cta""><a class=""btn btn--accent"" href=""/contact#book"">Book a free strategy call <svg><use href=""/assets/icons.svg#arrow""/></svg></a><a class=""btn btn--line"" href=""/services#packages"">See packages</a></div></div>"
-  $toc = Add-Toc ($html + $faqHtml)
+  # Where the facts come from: outside sources, and how any numbers of my own were counted
+  $srcHtml = ''; $citeLd = ''
+  if ($p.sources) {
+    $srcHtml = "<h2>Sources and method</h2>" + $(if ($p.method) { "<p>$($p.method)</p>" } else { '' }) + "<ul class=""art-sources"">" + (($p.sources | ForEach-Object { "<li><a href=""$($_.url)"" rel=""noopener"">$(Enc $_.name)</a>$(if ($_.note) { ', ' + (Enc $_.note) })</li>" }) -join '') + "</ul>"
+    $citeLd = ',"citation":[' + ((@($p.sources | Where-Object { $_.url -like 'http*' }) | ForEach-Object { '{"@type":"CreativeWork","name":' + ($_.name | ConvertTo-Json) + ',"url":"' + $_.url + '"}' }) -join ',') + ']'
+  }
+  $toc = Add-Toc ($html + $faqHtml + $srcHtml)
   $body = $take + "`n" + $toc.body + "`n" + (Lead-Magnet "post") + "`n" + $author + "`n" + $endCta
   $relPosts = @($posts | Where-Object { $_.slug -ne $p.slug -and $_.catSlug -eq $p.catSlug } | Select-Object -First 2)
   if ($relPosts.Count -lt 2) { $relPosts += @($posts | Where-Object { $_.slug -ne $p.slug -and $relPosts.slug -notcontains $_.slug } | Select-Object -First (2 - $relPosts.Count)) }
   $relHtml = ($relPosts | ForEach-Object { Post-Card $_ }) -join ''
   $rc = $cases | Where-Object { $_.slug -eq $p.relatedCase } | Select-Object -First 1
   if ($rc) { $relHtml += (Case-Card $rc) }
-  $metaRow = "<span class=""art-by""><img src=""/assets/img/laolu-portrait-480.webp"" alt="""" width=""28"" height=""28""><a href=""/about"" rel=""author"">Ibrahim Awosanya</a></span><span><svg><use href=""/assets/icons.svg#calendar""/></svg><time datetime=""$($p.date)"">$((Get-Date $p.date).ToString('MMMM d, yyyy'))</time>$(if ($p.updated -ne $p.date) { ", updated $((Get-Date $p.updated).ToString('MMMM d, yyyy'))" })</span><span><svg><use href=""/assets/icons.svg#clock""/></svg>$($p.minutes) min read</span>"
+  $updHtml = if ($p.updated -ne $p.date) { ', updated <time datetime="' + $p.updated + '">' + ([datetime]$p.updated).ToString('MMMM d, yyyy', [Globalization.CultureInfo]::InvariantCulture) + '</time>' } else { '' }
+  $metaRow = "<span class=""art-by""><img src=""/assets/img/laolu-portrait-480.webp"" alt="""" width=""28"" height=""28""><a href=""/about"" rel=""author"">Ibrahim Awosanya</a></span><span><svg><use href=""/assets/icons.svg#calendar""/></svg><time datetime=""$($p.date)"">$(([datetime]$p.date).ToString('MMMM d, yyyy', [Globalization.CultureInfo]::InvariantCulture))</time>$updHtml</span><span><svg><use href=""/assets/icons.svg#clock""/></svg>$($p.minutes) min read</span>"
   $cover = "<figure class=""art-shot""><div class=""art-shot-bar""><i></i><i></i><i></i><span>$(Enc $p.coverLabel)</span></div><button class=""art-shot-img"" type=""button"" data-zoom=""/$($p.cover)"" aria-label=""Zoom image""><img src=""/$($p.cover)"" alt=""$(Enc $p.coverAlt)"" width=""1440"" height=""900"" decoding=""async"" fetchpriority=""high""></button></figure>"
-  $postLd = '{"@context":"https://schema.org","@type":"BlogPosting","headline":' + ($p.h1 | ConvertTo-Json) + ',"description":' + ($p.description | ConvertTo-Json) + ',"image":"' + $SITE + '/' + $p.cover + '","datePublished":"' + $p.date + '","dateModified":"' + $p.updated + '","author":{"@id":"' + $SITE + '/#person"},"publisher":{"@id":"' + $SITE + '/#business"},"mainEntityOfPage":"' + $SITE + '/blog/' + $p.slug + '","articleSection":' + ($p.category | ConvertTo-Json) + ',"keywords":' + ($p.keywords | ConvertTo-Json) + ',"wordCount":' + ((Txt $p.html) -split '\s+').Count + '}'
+  $postLd = '{"@context":"https://schema.org","@type":"BlogPosting","headline":' + ($p.h1 | ConvertTo-Json) + ',"description":' + ($p.description | ConvertTo-Json) + ',"image":"' + $SITE + '/' + $p.cover + '","datePublished":"' + $p.date + '","dateModified":"' + $p.updated + '","author":' + $authorLd + ',"publisher":{"@id":"' + $SITE + '/#business"},"mainEntityOfPage":"' + $SITE + '/blog/' + $p.slug + '","articleSection":' + ($p.category | ConvertTo-Json) + ',"keywords":' + ($p.keywords | ConvertTo-Json) + ',"inLanguage":"en","wordCount":' + ((Txt $p.html) -split '\s+').Count + $citeLd + '}'
   $a = @{
     kind = 'post'; crumbs = $cr.html; kicker = "<a class=""chip chip--accent"" href=""/blog/?cat=$($p.catSlug)"">$(Enc $p.category)</a>"
     title = Enc $p.h1; dek = Enc $p.description; meta = $metaRow; cover = $cover; kpis = $null; toc = $toc.toc
@@ -573,7 +617,7 @@ if ($posts.Count) {
 </section>
 <section class="section band" style="padding-top:1rem" aria-label="Articles">
   <div class="container">
-    <a class="post-feature" href="/blog/$($feat.slug)" data-cat="$($feat.catSlug)"><span class="post-media"><img src="/$($feat.cover)" alt="$(Enc $feat.coverAlt)" width="1440" height="900" decoding="async" fetchpriority="high"$(Src-Set $feat.cover '(max-width: 900px) 92vw, 680px')></span><span class="post-body"><span class="post-cat">Featured &middot; $(Enc $feat.category)</span><b>$(Enc $feat.h1)</b><span class="post-ex">$(Enc $feat.description)</span><span class="post-meta">$($feat.minutes) min read &middot; Read the guide <svg><use href="/assets/icons.svg#arrow"/></svg></span></span></a>
+    <a class="post-feature" href="/blog/$($feat.slug)" data-cat="$($feat.catSlug)"><span class="post-media"><img src="/$($feat.cover)" alt="$(Enc $feat.coverAlt)" width="1440" height="900" decoding="async" fetchpriority="high"$(Src-Set $feat.cover '(max-width: 900px) 92vw, 680px')></span><span class="post-body"><span class="post-cat">Latest &middot; $(Enc $feat.category)</span><b>$(Enc $feat.h1)</b><span class="post-ex">$(Enc $feat.description)</span><span class="post-meta">$(Post-Date $feat) &middot; $($feat.minutes) min read <svg><use href="/assets/icons.svg#arrow"/></svg></span></span></a>
     <div class="filters" role="group" aria-label="Filter articles by topic">$filters</div>
     <p class="visually-hidden" aria-live="polite" data-filter-status></p>
     <div class="post-grid">
@@ -602,7 +646,7 @@ foreach ($l in $landing) {
   if (-not $c) { throw "Unknown case study '$($l.case)' in $($l.slug)" }
   $kp = if ($c.kpis) { $c.kpis } else { $c.cardKpis }
   $kpis = (([regex]::Matches([string]$kp, $allKpiRx)) | Select-Object -First 3 | ForEach-Object { "<div><strong>$($_.Groups[1].Value)</strong><span>$($_.Groups[2].Value)</span></div>" }) -join ''
-  $img = if ($c.cover) { "<img src=""/$($c.cover)"" alt=""$(Enc $c.title): screenshot of the build"" width=""1440"" height=""900"" loading=""lazy"" decoding=""async""$(Src-Set $c.cover '(max-width: 900px) 92vw, 560px')>" } else { "<div class=""mock"">$($c.mock)</div>" }
+  $img = if ($c.cover) { "<img src=""/$($c.cover)"" alt=""$(Enc $c.title): screenshot of the build"" width=""1440"" height=""900"" loading=""lazy"" decoding=""async""$(Src-Set $c.cover '(max-width: 900px) 92vw, 560px')>" } else { "<div class=""mock"">$($c.mock)</div><span class=""ill"">Illustration</span>" }
   $flow = ($l.flow | ForEach-Object { "<li><h3>$(Enc $_[0])</h3><p>$(Enc $_[1])</p></li>" }) -join ''
   $faq = ($l.faq | ForEach-Object { "<details><summary><span class=""q"">$(Enc $_[0])</span><span class=""pm""><svg><use href=""/assets/icons.svg#plus""/></svg></span></summary><div class=""answer""><p>$(Enc $_[1])</p></div></details>" }) -join ''
   $relL = ($l.related | ForEach-Object { "<li><a href=""$($_[1])"">$(Enc $_[0])</a></li>" }) -join ''
@@ -657,12 +701,35 @@ $($l.html)
 # =====================================================================
 $mod = @{}; foreach ($p in $posts) { $mod["/blog/$($p.slug)"] = $p.updated }
 $paths = @('/', '/about', '/services', '/real-estate', '/work', '/contact') + @($landing | ForEach-Object { "/$($_.slug)" }) + @('/blog/', '/faq') + @($cases | ForEach-Object { "/case-studies/$($_.slug)" }) + @($posts | ForEach-Object { "/blog/$($_.slug)" }) + @('/privacy', '/terms')
+# A page's date moves only when its own source text changes. The record lives in src/build/lastmod.json.
+$ledgerFile = Join-Path $Root 'src\build\lastmod.json'
+$old = if (Test-Path $ledgerFile) { [IO.File]::ReadAllText($ledgerFile, $utf8) | ConvertFrom-Json } else { $null }
+$ledger = [ordered]@{}
+foreach ($u in $paths) {
+  if ($mod[$u]) { continue }
+  $srcText = if ($u -like '/case-studies/*') { $sl = $u.Split('/')[-1]; $cc = $cases | Where-Object { $_.slug -eq $sl }; "$($cc.title)$($cc.lead)$($cc.hero)$($cc.cols)$($cc.kpis)$($cc.summary)" }
+    elseif ($u -eq '/blog/') { ($posts | ForEach-Object { "$($_.slug)$($_.updated)" }) -join '|' }
+    else { $n = if ($u -eq '/') { 'index' } else { $u.Trim('/') }; $sf = @("src\pages\$n.html", "src\landing\$n.html") | ForEach-Object { Join-Path $Root $_ } | Where-Object { Test-Path $_ } | Select-Object -First 1; [IO.File]::ReadAllText($sf, $utf8) }
+  $h = Short-Hash ($srcText -replace "`r", '')
+  $prev = if ($old) { $old.$u } else { $null }
+  $d = if ($prev -and $prev.hash -eq $h) { $prev.date } else { $TODAY }
+  $ledger[$u] = [ordered]@{ hash = $h; date = $d }; $mod[$u] = $d
+}
+[IO.File]::WriteAllText($ledgerFile, ($ledger | ConvertTo-Json), $utf8)
 $urls = $paths | ForEach-Object {
   $loc = if ($_ -eq '/') { "$SITE/" } else { "$SITE$_" }
-  $pri = if ($_ -eq '/') { '1.0' } elseif ($_ -match '^/(about|services|real-estate|work|blog/)$' -or $landNames.Contains($_.Trim('/'))) { '0.9' } elseif ($_ -like '/blog/*') { '0.7' } elseif ($_ -match '^/(privacy|terms)$') { '0.2' } else { '0.6' }
-  $lm = if ($mod[$_]) { $mod[$_] } else { $TODAY }
-  "  <url><loc>$loc</loc><lastmod>$lm</lastmod><priority>$pri</priority></url>"
+  $lm = $mod[$_]
+  "  <url><loc>$loc</loc><lastmod>$lm</lastmod></url>"
 }
 [IO.File]::WriteAllText((Join-Path $Root 'sitemap.xml'), "<?xml version=""1.0"" encoding=""UTF-8""?>`n<urlset xmlns=""http://www.sitemaps.org/schemas/sitemap/0.9"">`n$($urls -join "`n")`n</urlset>`n", $utf8)
 [IO.File]::WriteAllText((Join-Path $Root 'robots.txt'), "User-agent: *`nAllow: /`nDisallow: /backend/`nDisallow: /src/`n`nSitemap: $SITE/sitemap.xml`n", $utf8)
 "built sitemap.xml ($($paths.Count) urls), robots.txt"
+
+# =====================================================================
+# 8) LLMS.TXT: the article list is rewritten from what is published
+# =====================================================================
+$llmsFile = Join-Path $Root 'llms.txt'
+$llms = [IO.File]::ReadAllText($llmsFile, $utf8) -replace "`r", ''
+$cut = $llms.IndexOf("## Blog"); if ($cut -lt 0) { throw 'llms.txt needs a ## Blog heading' }
+$llms = $llms.Substring(0, $cut) + "## Blog`n" + (($posts | ForEach-Object { "- [$($_.h1)]($SITE/blog/$($_.slug)): $($_.description) Published $($_.date)." }) -join "`n") + "`n"
+[IO.File]::WriteAllText($llmsFile, $llms.Replace('laolulogic@gmail.com', $EMAIL), $utf8)

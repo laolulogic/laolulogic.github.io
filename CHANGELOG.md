@@ -1,5 +1,50 @@
 # Changelog
 
+## 24 December 2026: entity, honesty and publishing pass
+
+Started from commit `f0cf1d5`. Asked for by Laolu the same day.
+
+### Who is who
+- The business and the person are now two separate entities in the structured data. Before, "Laolu Logic" was listed as another name of the person and "Laolu" as another name of the business, which mixed the brand up with the musicians and artists called Laolu.
+- Profile links: LinkedIn, Upwork, Facebook and X on the person, the GitHub organisation on the brand. `x.com/laolulogic` does not exist, so the real profile, `x.com/IbrahimAwosanya`, is used.
+- About has a new section, *Same name, different person*, and FAQ has *About Laolu Logic*. `llms.txt` says the same.
+- The old github.io address sends visitors to the same page on laolulogic.com.
+- The sitemap shows the date a page's own text last changed (`src/build/lastmod.json`), not the date of the last build.
+
+### Claims that could not be backed up
+- "80+ projects delivered" is now "50+ paid client jobs in 2026". The earnings log supports 58.
+- "5.0 across 20+ reviews" is now "13 five-star reviews, shown word for word", which is what the page shows.
+- "31 case studies" are now labelled one by one: 18 client projects and 13 system builds. All 31 used to say "Real client project".
+- Drawn dashboards say that they are illustrations. "Running" and "Live" badges on them are gone.
+- Two reviewers were shown by company name, and one brokerage was named. No permission is on file, so these are now described, not named. The review texts are unchanged.
+- Three certificates now carry their exact names.
+
+### Fixes
+- The platform row on Real Estate had lost its styles and ran together as one line of text. It works again, there and on the home page, with a pause button. It stands still for visitors who prefer less motion.
+- Contact: WhatsApp has its own row and the other four fill the space, so there is no empty cell. The email address no longer breaks in two.
+- About: nothing sits on the photo any more.
+- Real Estate on phones: the tabs for agents, teams, brokerages and investors no longer hide one another.
+- Articles have space between paragraphs again, and drawn dashboards in the related cards can be read.
+
+### Blog
+- Articles show dates in the lists, newest first, and can show *Sources and method*.
+- An article with a future date waits for its day. See `docs/PUBLISHING.md`.
+- New: *What businesses ask for when they hire CRM help*, with an original count. Two more are waiting: 5 and 14 January 2027.
+- *Speed to lead* now names the study it relies on, and a claim without a source is gone.
+
+### Email
+- The contact address is one line in `build.ps1`. Steps for a domain address are in `docs/DOMAIN-EMAIL.md`.
+
+### Undo
+The state before this pass is the branch `backup/pre-entity-pass-20261224` (commit `f0cf1d5`).
+```
+git restore --source=f0cf1d5 --staged --worktree .
+git clean -n        # lists files that only this pass added; remove them with git rm if you want them gone
+git commit -m "Roll back to f0cf1d5"
+git push
+```
+Also disable the workflow *Publish due articles* under GitHub > Actions.
+
 ## 23 December 2026: visitor statistics
 
 - Google Analytics and Microsoft Clarity are switched on. Both load only after a visitor clicks Accept, and advertising features stay off.

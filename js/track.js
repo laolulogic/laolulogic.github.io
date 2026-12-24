@@ -14,6 +14,7 @@
 
   const load = () => {
     if (loaded) return; loaded = true;
+    setTimeout(aiFrom, 0);
     if (C.ga4) {
       const s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(C.ga4); document.head.appendChild(s);
       window.dataLayer = window.dataLayer || []; window.gtag = function () { dataLayer.push(arguments); };
@@ -24,6 +25,13 @@
       (function (c, l, a, r, i, t, y) { c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); }; t = l.createElement(r); t.async = 1; t.src = 'https://www.clarity.ms/tag/' + i; y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y); })(window, document, 'clarity', 'script', C.clarity);
       clarity('consentv2', { ad_Storage: 'denied', analytics_Storage: 'granted' });
     }
+  };
+
+  // AI answers as a traffic source: one event when a visit starts from an AI assistant (accepted visitors only)
+  const aiFrom = () => {
+    const h = document.referrer ? new URL(document.referrer).hostname : '', u = new URLSearchParams(location.search).get('utm_source') || '';
+    const m = [['chatgpt', /chatgpt\.com|chat\.openai\.com/], ['perplexity', /perplexity\.ai/], ['gemini', /gemini\.google\.com/], ['copilot', /copilot\.microsoft\.com/], ['claude', /claude\.ai/]].find(([, r]) => r.test(h) || r.test(u));
+    if (m) llTrack('ai_referral', { assistant: m[0], page: location.pathname });
   };
 
   // Count the clicks that matter: WhatsApp, email, phone, booking links

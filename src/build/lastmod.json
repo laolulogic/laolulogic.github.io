@@ -1,0 +1,206 @@
+{
+  "/": {
+    "hash": "333044fd",
+    "date": "2026-12-24"
+  },
+  "/about": {
+    "hash": "dc9e9c5e",
+    "date": "2026-12-24"
+  },
+  "/services": {
+    "hash": "0931e1f2",
+    "date": "2026-12-22"
+  },
+  "/real-estate": {
+    "hash": "da3cc7b0",
+    "date": "2026-12-24"
+  },
+  "/work": {
+    "hash": "acab0d9a",
+    "date": "2026-12-24"
+  },
+  "/contact": {
+    "hash": "b8926741",
+    "date": "2026-12-24"
+  },
+  "/ai-voice-agent-real-estate": {
+    "hash": "9dfce96b",
+    "date": "2026-12-22"
+  },
+  "/crm-automation-nigeria": {
+    "hash": "31e28cd3",
+    "date": "2026-12-22"
+  },
+  "/crm-consultant": {
+    "hash": "ded58c0e",
+    "date": "2026-12-22"
+  },
+  "/database-reactivation": {
+    "hash": "c00c4210",
+    "date": "2026-12-22"
+  },
+  "/follow-up-boss-setup": {
+    "hash": "8f7889a1",
+    "date": "2026-12-22"
+  },
+  "/gohighlevel-automation": {
+    "hash": "7cb83e5d",
+    "date": "2026-12-22"
+  },
+  "/lofty-crm-consultant": {
+    "hash": "55d2643e",
+    "date": "2026-12-22"
+  },
+  "/n8n-automation-consultant": {
+    "hash": "ee858c23",
+    "date": "2026-12-22"
+  },
+  "/real-estate-crm": {
+    "hash": "f0584065",
+    "date": "2026-12-22"
+  },
+  "/revops-consultant": {
+    "hash": "838341fb",
+    "date": "2026-12-22"
+  },
+  "/blog/": {
+    "hash": "2ad9cd86",
+    "date": "2026-12-24"
+  },
+  "/faq": {
+    "hash": "566b7541",
+    "date": "2026-12-24"
+  },
+  "/case-studies/reactivation": {
+    "hash": "27479fa1",
+    "date": "2026-12-22"
+  },
+  "/case-studies/fub-relocation": {
+    "hash": "54b72352",
+    "date": "2026-12-22"
+  },
+  "/case-studies/investor-migration": {
+    "hash": "267a0f3d",
+    "date": "2026-12-22"
+  },
+  "/case-studies/brokerage": {
+    "hash": "f1a7b00f",
+    "date": "2026-12-22"
+  },
+  "/case-studies/fb-leads": {
+    "hash": "6210ab50",
+    "date": "2026-12-22"
+  },
+  "/case-studies/new-construction": {
+    "hash": "d6257c0b",
+    "date": "2026-12-22"
+  },
+  "/case-studies/voice": {
+    "hash": "195e58be",
+    "date": "2026-12-22"
+  },
+  "/case-studies/agency-backend": {
+    "hash": "c545e746",
+    "date": "2026-12-22"
+  },
+  "/case-studies/onboarding": {
+    "hash": "abcbeaf2",
+    "date": "2026-12-22"
+  },
+  "/case-studies/equity": {
+    "hash": "14ff604e",
+    "date": "2026-12-22"
+  },
+  "/case-studies/lead-scoring": {
+    "hash": "2cb4534d",
+    "date": "2026-12-22"
+  },
+  "/case-studies/agency-routing": {
+    "hash": "b759cc17",
+    "date": "2026-12-22"
+  },
+  "/case-studies/scheduling": {
+    "hash": "0a80b0be",
+    "date": "2026-12-22"
+  },
+  "/case-studies/consultancy": {
+    "hash": "236c39c4",
+    "date": "2026-12-22"
+  },
+  "/case-studies/arive-lofty": {
+    "hash": "ab29ae79",
+    "date": "2026-12-22"
+  },
+  "/case-studies/fub-deal-engine": {
+    "hash": "46f68a62",
+    "date": "2026-12-22"
+  },
+  "/case-studies/zoho-clinic": {
+    "hash": "f531e34c",
+    "date": "2026-12-22"
+  },
+  "/case-studies/klaviyo-ecom": {
+    "hash": "aca5df7f",
+    "date": "2026-12-22"
+  },
+  "/case-studies/ai-email-triage": {
+    "hash": "f9cbeb16",
+    "date": "2026-12-22"
+  },
+  "/case-studies/lead-validation": {
+    "hash": "6ad3334b",
+    "date": "2026-12-22"
+  },
+  "/case-studies/ai-booking-agents": {
+    "hash": "c3bc12e2",
+    "date": "2026-12-22"
+  },
+  "/case-studies/hubspot-scoring": {
+    "hash": "60cb1005",
+    "date": "2026-12-22"
+  },
+  "/case-studies/outbound-engine": {
+    "hash": "b58356c7",
+    "date": "2026-12-22"
+  },
+  "/case-studies/content-engine": {
+    "hash": "05008c59",
+    "date": "2026-12-22"
+  },
+  "/case-studies/rag-docs": {
+    "hash": "a6f20587",
+    "date": "2026-12-22"
+  },
+  "/case-studies/airtable-ops": {
+    "hash": "2dc4bf47",
+    "date": "2026-12-22"
+  },
+  "/case-studies/make-publishing": {
+    "hash": "22862e1f",
+    "date": "2026-12-22"
+  },
+  "/case-studies/ghl-missed-call": {
+    "hash": "d92d2bb8",
+    "date": "2026-12-22"
+  },
+  "/case-studies/ghl-ai-nurture": {
+    "hash": "e205854d",
+    "date": "2026-12-22"
+  },
+  "/case-studies/ghl-mortgage": {
+    "hash": "1aec2819",
+    "date": "2026-12-22"
+  },
+  "/case-studies/ghl-onboarding": {
+    "hash": "35b0e754",
+    "date": "2026-12-22"
+  },
+  "/privacy": {
+    "hash": "915db776",
+    "date": "2026-12-23"
+  },
+  "/terms": {
+    "hash": "d6c9ffe0",
+    "date": "2026-12-22"
+  }
+}

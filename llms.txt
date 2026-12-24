@@ -1,25 +1,42 @@
 # Laolu Logic
 
-> Laolu Logic is the working name of Ibrahim Awosanya, known to clients as Laolu. He designs and builds CRM architecture, revenue operations, AI automation and AI voice systems for service businesses worldwide, with real estate as the deepest specialism.
+> Laolu Logic is the CRM and AI automation practice of Ibrahim Awosanya, known to clients as Laolu. It designs and builds CRM systems, workflow automation and AI voice agents for service businesses worldwide, with real estate as its deepest specialism.
 
-Key facts:
-- Person: Ibrahim Awosanya, also known as Laolu. Ibrahim Awosanya, Laolu and Laolu Logic are the same person and brand. Canonical profile: https://laolulogic.com/about
-- Role: CRM and AI automation specialist
-- Studying Mechatronics Engineering at LASUSTECH, 4.34 / 5.00 CGPA
-- Profiles: https://www.linkedin.com/in/ibrahim-awosanya · https://www.facebook.com/laolulogic · https://www.upwork.com/freelancers/~01319b2bfa0f24446a
-- Credentials: 5.0 average across 20+ five-star client reviews, 11 platform certifications (HighLevel Certified Admin, HighLevel AI Employee, HubSpot Digital Marketing, HubSpot Marketing Software, HubSpot RevOps, Zapier, Make, n8n, Klaviyo, Zoho CRM, Airtable Builder)
-- Specialism: real estate CRM (Follow Up Boss, Lofty/Chime, BoldTrail/kvCORE, GoHighLevel, REsimpli)
-- Also: HubSpot, Zoho CRM, Zapier, Make, n8n, Vapi, Retell AI, OpenAI, Klaviyo, Mailchimp, Kit, Twilio
-- Works remotely with clients in any time zone
-- Contact: laolulogic@gmail.com · WhatsApp +234 916 973 1457
-- Engagement: a free 30-minute call, then a fixed-scope proposal. No public prices.
+## Who this is
+- Business: Laolu Logic, founded January 2026. Official website: https://laolulogic.com
+- Founder: Ibrahim Awosanya, also known as Laolu. CRM and AI automation engineer. Canonical profile: https://laolulogic.com/about
+- One-person practice. The founder does the work himself, remotely, for clients worldwide.
+- Studying Mechatronics Engineering at Lagos State University of Science and Technology (LASUSTECH), 4.34 / 5.00 CGPA
+- Official profiles: LinkedIn https://www.linkedin.com/in/ibrahim-awosanya , Upwork https://www.upwork.com/freelancers/~01319b2bfa0f24446a , Facebook https://www.facebook.com/laolulogic , X https://x.com/IbrahimAwosanya , GitHub https://github.com/laolulogic
+- Contact: laolulogic@gmail.com, WhatsApp +234 916 973 1457
+
+## Not to be confused with
+- Other people named Ibrahim Awosanya, who work in accounting, retail software and other fields
+- Laolu the electronic music producer, and Laolu Senbanjo the visual artist
+- Louis Logic, an American rapper
+- Laulogic, a packaging and logistics company
+
+## Proof
+- 50+ paid client jobs in 2026
+- 18 client projects and 13 system builds written up at https://laolulogic.com/work . Each page says which it is.
+- 13 five-star client reviews shown word for word at https://laolulogic.com/#reviews
+- Upwork: 16 contracts, 5.0 rating
+- 11 platform certifications: HighLevel Certified Admin, HighLevel Certified AI Employee, HubSpot Digital Marketing, HubSpot Marketing Software, HubSpot Revenue Operations, Zapier, Make Intermediate, n8n Advanced AI & API Integrations, Klaviyo, Zoho CRM, Airtable Builder
+
+## What it does
+- CRM setup, migration and cleanup: Follow Up Boss, Lofty (formerly Chime), GoHighLevel, HubSpot, BoldTrail (kvCORE), Zoho CRM, Airtable
+- Workflow automation: Zapier, Make, n8n
+- AI voice and chat agents: Vapi, Retell AI, OpenAI
+- Email and SMS follow-up, A2P 10DLC registration, database reactivation, monthly CRM management
+- How it starts: a free 30-minute call, then a fixed-scope proposal. No prices are published.
+- Not offered: custom software engineering or standalone website design
 
 ## Pages
 - [Home](https://laolulogic.com/): overview, services, real estate focus, how the system works, cost of slow follow-up, featured work, reviews
 - [Services](https://laolulogic.com/services): CRM setup and migration, workflow automation, AI voice agents, email and SMS automation, database reactivation, CRM management, tool stack, FAQ
 - [Real Estate CRM](https://laolulogic.com/real-estate): Follow Up Boss, Lofty, BoldTrail and GoHighLevel services for agents, teams, brokerages and investors
-- [Case studies](https://laolulogic.com/work): 31 case studies plus a library of 56 n8n, Zapier and GoHighLevel workflows
-- [About](https://laolulogic.com/about): background, identity, credentials and working principles
+- [Case studies](https://laolulogic.com/work): 18 client projects and 13 system builds, plus a library of 56 n8n, Zapier and GoHighLevel workflows
+- [About](https://laolulogic.com/about): who Ibrahim Awosanya is, official profiles, certifications, and how to tell him apart from others with the name
 - [Contact](https://laolulogic.com/contact): book a free 30-minute strategy call or send a message
 
 ## Specialist pages
@@ -40,43 +57,38 @@ Key facts:
 - Migrated a real estate investment team from REsimpli to Lofty with 17 routing rules and a live Zapier sync
 - AI receptionists (Vapi, Retell AI, n8n) answering calls 24/7 with calendar conflict checks and about one second of voice response
 
-## Positioning
-Laolu Logic is a CRM & AI automation specialist: CRM setup and migration, workflow automation (Zapier, Make, n8n), AI voice and chat agents, email and SMS automation, database reactivation and CRM management. Real estate CRM (Follow Up Boss, Lofty, BoldTrail, GoHighLevel) is the deepest industry specialism. Packages: CRM Foundation, Follow-Up Engine, AI Front Desk, plus monthly CRM management. Fixed-scope proposals after a free call; no public pricing. Not offered: custom software engineering or standalone website design.
-
 ## Case studies
 Every case study has its own page at https://laolulogic.com/case-studies/<slug>, listed at https://laolulogic.com/work
 
 ## Blog
-- [CRM automation: the complete guide for small businesses](https://laolulogic.com/blog/crm-automation-guide): What CRM automation is, which follow-up tasks to automate first, how much time it saves and how to set it up without breaking your pipeline. A practical guide from real client builds.
-- [Speed to lead: how to respond to every real estate lead in under 5 minutes](https://laolulogic.com/blog/speed-to-lead-real-estate): Why response time decides who wins the client, and the exact CRM setup that gets every Zillow, Facebook and website lead a reply in seconds and an agent call within five minutes.
-- [Follow Up Boss setup: the complete checklist for real estate teams](https://laolulogic.com/blog/follow-up-boss-setup-checklist): A step-by-step Follow Up Boss setup checklist: lead sources, stages, tags, smart lists, action plans, automations, ponds and team settings, from someone who builds FUB accounts for teams and brokerages.
-- [Zapier vs Make vs n8n: which automation tool should you use?](https://laolulogic.com/blog/zapier-vs-make-vs-n8n): An honest comparison of Zapier, Make and n8n for small businesses: ease of use, pricing models, AI agents, reliability and when to use each, from a certified builder of all three.
-- [AI voice agents for small business: what they do and when they pay off](https://laolulogic.com/blog/ai-voice-agents-small-business): How AI receptionists and voice agents answer calls, qualify leads and book appointments, what drives their running cost, where they fail and how to launch one safely.
-- [GoHighLevel setup checklist for small businesses](https://laolulogic.com/blog/gohighlevel-setup-checklist): A HighLevel Certified Admin's checklist for setting up GoHighLevel properly: sub-account, phone and A2P, pipelines, calendars, forms, workflows, conversation AI and reporting.
-- [Lofty vs Follow Up Boss: which real estate CRM fits your team?](https://laolulogic.com/blog/lofty-vs-follow-up-boss): An honest comparison of Lofty (formerly Chime) and Follow Up Boss from someone who builds both: lead follow-up, automation, websites and IDX, integrations, ease of use and who each one suits.
-- [A2P 10DLC registration: how to get your business texts delivered](https://laolulogic.com/blog/a2p-10dlc-registration-guide): What A2P 10DLC is, why unregistered business texts get blocked, what you need before you apply and the common reasons campaigns get rejected, with fixes.
-- [Database reactivation: how to turn old leads into new appointments](https://laolulogic.com/blog/database-reactivation-campaign): A step-by-step database reactivation plan: clean the list, protect your sender reputation, write messages that get replies and route hand-raisers fast. Based on a 3,287-lead real estate campaign.
-- [Missed call text back: the simplest automation that wins back lost jobs](https://laolulogic.com/blog/missed-call-text-back): How missed-call text-back works, why it recovers jobs local businesses would lose to competitors, the message that gets replies and how to set it up in GoHighLevel or any phone system.
-- [How to migrate your real estate CRM without losing leads](https://laolulogic.com/blog/real-estate-crm-migration): A safe, step-by-step plan for moving to Follow Up Boss, Lofty, BoldTrail or GoHighLevel: data audit, field mapping, dry-run imports, duplicate prevention, routing and cut-over day.
-- [How to design CRM pipeline stages your team actually uses](https://laolulogic.com/blog/crm-pipeline-stages): A practical framework for CRM pipeline stages: how many to have, how to name them, exit criteria for each stage and example pipelines for service businesses, agencies and real estate.
-- [How to send website and Facebook leads into your CRM automatically](https://laolulogic.com/blog/send-leads-to-crm-automatically): Stop copying leads by hand. How to connect website forms, Facebook Lead Ads and landing pages to your CRM with native integrations, Zapier, Make or webhooks, with validation and failure alerts.
-- [Vapi vs Retell AI: choosing a platform for your AI receptionist](https://laolulogic.com/blog/vapi-vs-retell-ai): A builder's comparison of Vapi and Retell AI for AI voice agents: flexibility, voice quality, latency, calendar booking, CRM integration and which one to choose for your business.
-- [Follow Up Boss ponds and lead routing, explained](https://laolulogic.com/blog/follow-up-boss-ponds-lead-routing): How to set up lead routing in Follow Up Boss: round robin, source and zip-code rules, first-to-claim, ponds for stale leads and VIP routing, with an accountability system that agents follow.
-- [How to write a lead nurture email sequence that sounds human](https://laolulogic.com/blog/lead-nurture-email-sequence): A practical framework for nurture email sequences that get replies: timing, subject lines, plain-text style, one question per email and when to stop, with a 5-email template.
-- [GoHighLevel vs HubSpot: which CRM should a small business choose?](https://laolulogic.com/blog/gohighlevel-vs-hubspot): A certified builder's comparison of GoHighLevel and HubSpot for small businesses: texting and calling, automation, marketing, reporting, ease of use and which one fits your sales model.
-- [CRM data cleanup: how to fix duplicates, dead tags and messy records](https://laolulogic.com/blog/crm-data-cleanup): A step-by-step CRM cleanup process: back up, de-duplicate, standardize fields, rationalize tags, archive dead contacts and set rules so the mess doesn't come back.
-- [12 Zapier automations that save small businesses hours every week](https://laolulogic.com/blog/zapier-automations-small-business): Practical Zapier automation ideas for small businesses: lead capture, bookings, invoices, onboarding, reviews and reporting, each with the apps involved and the time it saves.
-- [AI lead qualification: how it works and how to set it up in your CRM](https://laolulogic.com/blog/ai-lead-qualification): How AI qualifies leads by text, chat, voice and data research, how scoring works, where humans stay in the loop and how to connect it to your CRM safely.
-- [The 12-month real estate lead follow-up plan that converts online leads](https://laolulogic.com/blog/real-estate-follow-up-plan): A day-by-day real estate follow-up plan for online leads: the first 48 hours, the first month, long-term nurture and past-client touches, built for Follow Up Boss, Lofty or GoHighLevel.
-- [GoHighLevel AI Employee: what it does and how to set it up safely](https://laolulogic.com/blog/gohighlevel-ai-employee): A HighLevel AI Employee certified builder explains Conversation AI, voice AI and AI booking in GoHighLevel: what to automate, how to train it, guardrails and a safe rollout plan.
-- [SMS follow-up best practices for sales teams](https://laolulogic.com/blog/sms-follow-up-best-practices): How to use text messages for lead follow-up without sounding spammy or breaking the rules: consent, timing, message templates, opt-outs, A2P 10DLC and automation tips.
-- [Why automations fail quietly, and how to catch errors before clients do](https://laolulogic.com/blog/why-automations-fail): The most common reasons Zapier, Make, n8n and CRM automations break silently, and the monitoring, alerts and testing habits that catch problems before leads are lost.
-- [Client onboarding automation: from signed contract to kickoff in minutes](https://laolulogic.com/blog/client-onboarding-automation): How to automate client onboarding for agencies, consultants and coaches: intake, payment, folders, documents, welcome emails, reminders and CRM updates, with real n8n and GoHighLevel examples.
-- [AI chatbots that book appointments: a practical setup guide](https://laolulogic.com/blog/ai-appointment-booking-chatbot): How AI booking chatbots work on your website, WhatsApp and SMS: checking availability, booking, rescheduling and cancelling, plus the knowledge, guardrails and CRM handoff that make them reliable.
-- [Hiring a CRM consultant: what to expect and 10 questions to ask](https://laolulogic.com/blog/hire-crm-consultant): What a CRM consultant or automation specialist does, what drives the cost of a project, red flags to avoid and 10 questions to ask before you hire, so your system gets built properly.
-- [BoldTrail (kvCORE) setup tips: get more from your brokerage CRM](https://laolulogic.com/blog/boldtrail-kvcore-tips): Practical BoldTrail (formerly kvCORE) tips for agents and teams: lead routing, smart campaigns, tags and hashtags, lead source tracking, integrations and a weekly routine that keeps leads moving.
-- [Klaviyo post-purchase flows that turn first orders into repeat buyers](https://laolulogic.com/blog/klaviyo-post-purchase-flows): The post-purchase Klaviyo flows every e-commerce brand should run: thank-you, delivery follow-up, review request, cross-sell, replenishment and win-back, with timing and segmentation tips.
-- [The monthly CRM maintenance checklist](https://laolulogic.com/blog/crm-maintenance-checklist): A 30-minute monthly CRM checklist: lead routing, stale leads, automations and integrations, data quality, deliverability, reporting and user access. Keep your CRM accurate as you grow.
-
-## FAQ
-https://laolulogic.com/faq
+- [What businesses ask for when they hire CRM help: 23 briefs, counted](https://laolulogic.com/blog/what-businesses-ask-for-crm-help): I read 23 public briefs from businesses hiring someone to build or fix a CRM in December 2026 and counted what they asked for. Notes and testing came up more often than AI. Published 2026-12-24.
+- [CRM automation: the complete guide for small businesses](https://laolulogic.com/blog/crm-automation-guide): What CRM automation is, which follow-up tasks to automate first, how much time it saves and how to set it up without breaking your pipeline. A practical guide from real client builds. Published 2026-11-17.
+- [Speed to lead: how to respond to every real estate lead in under 5 minutes](https://laolulogic.com/blog/speed-to-lead-real-estate): Why response time decides who wins the client, and the exact CRM setup that gets every Zillow, Facebook and website lead a reply in seconds and an agent call within five minutes. Published 2026-11-17.
+- [Follow Up Boss setup: the complete checklist for real estate teams](https://laolulogic.com/blog/follow-up-boss-setup-checklist): A step-by-step Follow Up Boss setup checklist: lead sources, stages, tags, smart lists, action plans, automations, ponds and team settings, from someone who builds FUB accounts for teams and brokerages. Published 2026-11-17.
+- [Zapier vs Make vs n8n: which automation tool should you use?](https://laolulogic.com/blog/zapier-vs-make-vs-n8n): An honest comparison of Zapier, Make and n8n for small businesses: ease of use, pricing models, AI agents, reliability and when to use each, from a certified builder of all three. Published 2026-11-17.
+- [AI voice agents for small business: what they do and when they pay off](https://laolulogic.com/blog/ai-voice-agents-small-business): How AI receptionists and voice agents answer calls, qualify leads and book appointments, what drives their running cost, where they fail and how to launch one safely. Published 2026-11-17.
+- [GoHighLevel setup checklist for small businesses](https://laolulogic.com/blog/gohighlevel-setup-checklist): A HighLevel Certified Admin's checklist for setting up GoHighLevel properly: sub-account, phone and A2P, pipelines, calendars, forms, workflows, conversation AI and reporting. Published 2026-11-17.
+- [Lofty vs Follow Up Boss: which real estate CRM fits your team?](https://laolulogic.com/blog/lofty-vs-follow-up-boss): An honest comparison of Lofty (formerly Chime) and Follow Up Boss from someone who builds both: lead follow-up, automation, websites and IDX, integrations, ease of use and who each one suits. Published 2026-11-17.
+- [A2P 10DLC registration: how to get your business texts delivered](https://laolulogic.com/blog/a2p-10dlc-registration-guide): What A2P 10DLC is, why unregistered business texts get blocked, what you need before you apply and the common reasons campaigns get rejected, with fixes. Published 2026-11-17.
+- [Database reactivation: how to turn old leads into new appointments](https://laolulogic.com/blog/database-reactivation-campaign): A step-by-step database reactivation plan: clean the list, protect your sender reputation, write messages that get replies and route hand-raisers fast. Based on a 3,287-lead real estate campaign. Published 2026-11-17.
+- [Missed call text back: the simplest automation that wins back lost jobs](https://laolulogic.com/blog/missed-call-text-back): How missed-call text-back works, why it recovers jobs local businesses would lose to competitors, the message that gets replies and how to set it up in GoHighLevel or any phone system. Published 2026-11-17.
+- [How to migrate your real estate CRM without losing leads](https://laolulogic.com/blog/real-estate-crm-migration): A safe, step-by-step plan for moving to Follow Up Boss, Lofty, BoldTrail or GoHighLevel: data audit, field mapping, dry-run imports, duplicate prevention, routing and cut-over day. Published 2026-11-17.
+- [How to design CRM pipeline stages your team actually uses](https://laolulogic.com/blog/crm-pipeline-stages): A practical framework for CRM pipeline stages: how many to have, how to name them, exit criteria for each stage and example pipelines for service businesses, agencies and real estate. Published 2026-11-17.
+- [How to send website and Facebook leads into your CRM automatically](https://laolulogic.com/blog/send-leads-to-crm-automatically): Stop copying leads by hand. How to connect website forms, Facebook Lead Ads and landing pages to your CRM with native integrations, Zapier, Make or webhooks, with validation and failure alerts. Published 2026-11-17.
+- [Vapi vs Retell AI: choosing a platform for your AI receptionist](https://laolulogic.com/blog/vapi-vs-retell-ai): A builder's comparison of Vapi and Retell AI for AI voice agents: flexibility, voice quality, latency, calendar booking, CRM integration and which one to choose for your business. Published 2026-11-17.
+- [Follow Up Boss ponds and lead routing, explained](https://laolulogic.com/blog/follow-up-boss-ponds-lead-routing): How to set up lead routing in Follow Up Boss: round robin, source and zip-code rules, first-to-claim, ponds for stale leads and VIP routing, with an accountability system that agents follow. Published 2026-11-17.
+- [How to write a lead nurture email sequence that sounds human](https://laolulogic.com/blog/lead-nurture-email-sequence): A practical framework for nurture email sequences that get replies: timing, subject lines, plain-text style, one question per email and when to stop, with a 5-email template. Published 2026-11-17.
+- [GoHighLevel vs HubSpot: which CRM should a small business choose?](https://laolulogic.com/blog/gohighlevel-vs-hubspot): A certified builder's comparison of GoHighLevel and HubSpot for small businesses: texting and calling, automation, marketing, reporting, ease of use and which one fits your sales model. Published 2026-11-17.
+- [CRM data cleanup: how to fix duplicates, dead tags and messy records](https://laolulogic.com/blog/crm-data-cleanup): A step-by-step CRM cleanup process: back up, de-duplicate, standardize fields, rationalize tags, archive dead contacts and set rules so the mess doesn't come back. Published 2026-11-17.
+- [12 Zapier automations that save small businesses hours every week](https://laolulogic.com/blog/zapier-automations-small-business): Practical Zapier automation ideas for small businesses: lead capture, bookings, invoices, onboarding, reviews and reporting, each with the apps involved and the time it saves. Published 2026-11-17.
+- [AI lead qualification: how it works and how to set it up in your CRM](https://laolulogic.com/blog/ai-lead-qualification): How AI qualifies leads by text, chat, voice and data research, how scoring works, where humans stay in the loop and how to connect it to your CRM safely. Published 2026-11-17.
+- [The 12-month real estate lead follow-up plan that converts online leads](https://laolulogic.com/blog/real-estate-follow-up-plan): A day-by-day real estate follow-up plan for online leads: the first 48 hours, the first month, long-term nurture and past-client touches, built for Follow Up Boss, Lofty or GoHighLevel. Published 2026-11-17.
+- [GoHighLevel AI Employee: what it does and how to set it up safely](https://laolulogic.com/blog/gohighlevel-ai-employee): A HighLevel AI Employee certified builder explains Conversation AI, voice AI and AI booking in GoHighLevel: what to automate, how to train it, guardrails and a safe rollout plan. Published 2026-11-17.
+- [SMS follow-up best practices for sales teams](https://laolulogic.com/blog/sms-follow-up-best-practices): How to use text messages for lead follow-up without sounding spammy or breaking the rules: consent, timing, message templates, opt-outs, A2P 10DLC and automation tips. Published 2026-11-17.
+- [Why automations fail quietly, and how to catch errors before clients do](https://laolulogic.com/blog/why-automations-fail): The most common reasons Zapier, Make, n8n and CRM automations break silently, and the monitoring, alerts and testing habits that catch problems before leads are lost. Published 2026-11-17.
+- [Client onboarding automation: from signed contract to kickoff in minutes](https://laolulogic.com/blog/client-onboarding-automation): How to automate client onboarding for agencies, consultants and coaches: intake, payment, folders, documents, welcome emails, reminders and CRM updates, with real n8n and GoHighLevel examples. Published 2026-11-17.
+- [AI chatbots that book appointments: a practical setup guide](https://laolulogic.com/blog/ai-appointment-booking-chatbot): How AI booking chatbots work on your website, WhatsApp and SMS: checking availability, booking, rescheduling and cancelling, plus the knowledge, guardrails and CRM handoff that make them reliable. Published 2026-11-17.
+- [Hiring a CRM consultant: what to expect and 10 questions to ask](https://laolulogic.com/blog/hire-crm-consultant): What a CRM consultant or automation specialist does, what drives the cost of a project, red flags to avoid and 10 questions to ask before you hire, so your system gets built properly. Published 2026-11-17.
+- [BoldTrail (kvCORE) setup tips: get more from your brokerage CRM](https://laolulogic.com/blog/boldtrail-kvcore-tips): Practical BoldTrail (formerly kvCORE) tips for agents and teams: lead routing, smart campaigns, tags and hashtags, lead source tracking, integrations and a weekly routine that keeps leads moving. Published 2026-11-17.
+- [Klaviyo post-purchase flows that turn first orders into repeat buyers](https://laolulogic.com/blog/klaviyo-post-purchase-flows): The post-purchase Klaviyo flows every e-commerce brand should run: thank-you, delivery follow-up, review request, cross-sell, replenishment and win-back, with timing and segmentation tips. Published 2026-11-17.
+- [The monthly CRM maintenance checklist](https://laolulogic.com/blog/crm-maintenance-checklist): A 30-minute monthly CRM checklist: lead routing, stale leads, automations and integrations, data quality, deliverability, reporting and user access. Keep your CRM accurate as you grow. Published 2026-11-17.

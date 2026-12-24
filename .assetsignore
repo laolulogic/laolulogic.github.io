@@ -19,3 +19,5 @@ js/config.js
 wrangler.jsonc
 .wrangler
 node_modules
+
+.github

@@ -1,0 +1,61 @@
+<!--META
+{
+  "date": "2027-01-14",
+  "order": 1,
+  "title": "12 Test Calls to Make Before Your AI Voice Agent Goes Live | Laolu Logic",
+  "h1": "12 test calls to make before your AI voice agent goes live",
+  "description": "A call by call test for an AI receptionist: booking clashes, bad lines, angry callers, prices, emergencies and what reaches your CRM. Built from a real booking agent.",
+  "category": "AI Automation",
+  "cover": "assets/cover/voice-test-calls.webp",
+  "coverAlt": "Checklist of test calls for an AI voice agent, grouped into booking, difficult callers and after the call",
+  "coverLabel": "Test script",
+  "keywords": "test AI voice agent, AI receptionist checklist, Vapi testing, Retell AI testing, AI phone agent go live, voice agent booking test",
+  "relatedCase": "voice",
+  "ctaTitle": "Want someone else to try to break it?",
+  "ctaText": "I'll run through your call flow on a free call and tell you what I would test first.",
+  "takeaways": ["Test the calendar first. A double booking costs more trust than an odd sentence.", "Call from a noisy place, interrupt it and change your mind halfway.", "Decide what it must never answer, then ask it exactly that.", "Every test ends in the CRM: the right person, a summary and a next step."],
+  "sources": [
+    {"name": "AI receptionists that answer, qualify and book", "url": "/case-studies/voice", "note": "my own project: the booking checks and response time come from this build"}
+  ],
+  "method": "The list comes from building booking agents for a roofing contractor and a medical practice. The calls are the situations those builds had to handle. It is a test script, not a study.",
+  "faq": [
+    {"q": "How long should I test an AI voice agent before launch?", "a": "Until all twelve calls pass twice in a row. Then let it take after-hours calls only, and read every transcript for the first week."},
+    {"q": "Who should make the test calls?", "a": "Not only the person who built it. Ask someone who does not know the script, on a normal phone, in a normal room."},
+    {"q": "Should the agent say it is an AI?", "a": "I recommend saying so in the first sentence. Rules on disclosure and call recording differ by place, so check what applies where your callers are."}
+  ]
+}
+META-->
+<p>A voice agent that sounds good in a demo can still book two people into the same slot. These are the twelve calls I would make before it answers a real customer. They come from the situations my own <a href="/case-studies/voice">booking agent builds</a> had to handle.</p>
+
+<h2>Booking</h2>
+<ol>
+  <li><strong>The simple one.</strong> Ask for a time you know is free. Check the calendar, the confirmation and the time zone.</li>
+  <li><strong>The clash.</strong> Ask for a time that is already taken. It should say so and offer another.</li>
+  <li><strong>The race.</strong> Fill the slot by hand while you are still talking. It should check again before it confirms.</li>
+  <li><strong>The change of mind.</strong> Pick a time, then ask for a different one. Only the second booking should exist.</li>
+</ol>
+<p>The second and third calls catch the most expensive mistakes. In my builds the agent looks up the right calendar and checks for conflicts before it offers a time, so a clash is stopped by the system and not by the wording.</p>
+
+<h2>Difficult callers</h2>
+<ol start="5">
+  <li><strong>The bad line.</strong> Call from a street or a car. It should ask again, not guess your name.</li>
+  <li><strong>The interrupter.</strong> Talk over it. It should stop and listen.</li>
+  <li><strong>The price question.</strong> Ask what it costs, three different ways. It should never make up a number.</li>
+  <li><strong>The unhappy customer.</strong> Complain. It should take the details and offer a person, without arguing.</li>
+  <li><strong>The emergency.</strong> Describe an urgent problem. It should follow your rule for urgent calls straight away.</li>
+</ol>
+<p>Write the urgent rule yourself. For a clinic it may be to tell the caller to contact emergency services. For a roofer it may be to ring the person on call.</p>
+
+<h2>After the call</h2>
+<ol start="10">
+  <li><strong>The record.</strong> Open your CRM. Look for one contact, the right number, a short summary and a next step.</li>
+  <li><strong>The repeat caller.</strong> Call again from the same number. It should add to the first record and not create a second.</li>
+  <li><strong>The failure.</strong> Disconnect the calendar and call. The agent should take a message, and you should get an alert.</li>
+</ol>
+
+<h2>What counts as a pass</h2>
+<p>Use a sheet with four columns: the call, what should happen, what did happen, and pass or fail. Fix one thing at a time, then run the whole list again. A change to the wording for call seven can break call four.</p>
+<p>Watch the pause before each reply as well. My build answered in about a second. If yours takes much longer, callers start talking over it.</p>
+
+<h2>Start with the calls you already miss</h2>
+<p>When everything passes twice, give it after-hours calls only and read every transcript for a week. You were missing those calls anyway. Then decide about the daytime. If you have not picked a platform, read <a href="/blog/vapi-vs-retell-ai">Vapi vs Retell AI</a>.</p>

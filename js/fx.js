@@ -16,6 +16,13 @@
     h.addEventListener('pointerleave', () => h.classList.remove('is-lit'));
   });
 
+  /* ---------- Platform row: pause button, and no movement while it is off screen ---------- */
+  $$('[data-mq]').forEach(m => {
+    const btn = $('[data-mq-btn]', m);
+    btn.addEventListener('click', () => { const p = m.classList.toggle('is-paused'); btn.setAttribute('aria-pressed', p); $('span', btn).textContent = p ? 'Play' : 'Pause'; if (!p) btn.blur(); });
+    new IntersectionObserver(es => m.classList.toggle('is-off', !es[0].isIntersecting)).observe(m);
+  });
+
   /* ---------- 2. Home headline: the phrase changes on its own line, so nothing around it moves ---------- */
   const rot = $('.rot[data-rotate]');
   if (rot && !reduce) {
