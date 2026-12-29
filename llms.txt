@@ -25,7 +25,7 @@
 - 11 platform certifications: HighLevel Certified Admin, HighLevel Certified AI Employee, HubSpot Digital Marketing, HubSpot Marketing Software, HubSpot Revenue Operations, Zapier, Make Intermediate, n8n Advanced AI & API Integrations, Klaviyo, Zoho CRM, Airtable Builder
 
 ## What it does
-- CRM setup, migration and cleanup: Follow Up Boss, Lofty (formerly Chime), GoHighLevel, HubSpot, BoldTrail (kvCORE), Zoho CRM, Airtable
+- CRM setup, migration and cleanup: Follow Up Boss, Lofty (formerly Chime), GoHighLevel, HubSpot, Zoho CRM, Airtable
 - Workflow automation: Zapier, Make, n8n
 - AI voice and chat agents: Vapi, Retell AI, OpenAI
 - Email and SMS follow-up, A2P 10DLC registration, database reactivation, monthly CRM management
@@ -35,7 +35,7 @@
 ## Pages
 - [Home](https://laolulogic.com/): overview, services, real estate focus, how the system works, cost of slow follow-up, featured work, reviews
 - [Services](https://laolulogic.com/services): CRM setup and migration, workflow automation, AI voice agents, email and SMS automation, database reactivation, CRM management, tool stack, FAQ
-- [Real Estate CRM](https://laolulogic.com/real-estate): Follow Up Boss, Lofty, BoldTrail and GoHighLevel services for agents, teams, brokerages and investors
+- [Real Estate CRM](https://laolulogic.com/real-estate): Follow Up Boss, Lofty and GoHighLevel services for agents, teams, brokerages and investors
 - [Case studies](https://laolulogic.com/work): 18 client projects and 13 system builds, plus a library of 56 n8n, Zapier and GoHighLevel workflows
 - [About](https://laolulogic.com/about): who Ibrahim Awosanya is, official profiles, certifications, and how to tell him apart from others with the name
 - [Contact](https://laolulogic.com/contact): book a free 30-minute strategy call or send a message
@@ -49,7 +49,7 @@
 - [GoHighLevel Automation Specialist](https://laolulogic.com/gohighlevel-automation): GoHighLevel automation by a HighLevel Certified Admin: pipelines, workflows, missed call text-back, AI booking bots, nurture and A2P 10DLC. See real workflow builds.
 - [Lofty CRM Consultant (formerly Chime)](https://laolulogic.com/lofty-crm-consultant): Lofty CRM consultant for real estate teams: smart plans, lead routing, tags, IDX lead capture, migration and cleanup. See a real REsimpli to Lofty move.
 - [n8n Automation Consultant](https://laolulogic.com/n8n-automation-consultant): n8n consultant for AI agents, CRM integrations and multi-step workflows with error handling and documentation. See a real onboarding engine: 6 workflows, 60+ steps.
-- [Real Estate CRM Setup and Consulting](https://laolulogic.com/real-estate-crm): How to choose and set up a real estate CRM: Follow Up Boss, Lofty, BoldTrail or GoHighLevel. Lead routing, ponds, action plans and migration for teams and agents.
+- [Real Estate CRM Setup and Consulting](https://laolulogic.com/real-estate-crm): How to choose and set up a real estate CRM: Follow Up Boss, Lofty or GoHighLevel. Lead routing, ponds, action plans and migration for teams and agents.
 - [RevOps Consultant for Growing Teams](https://laolulogic.com/revops-consultant): Revenue operations for small and growing teams: one funnel, clean CRM data, lead scoring, handoffs and reporting. HubSpot RevOps certified. Free audit call.
 
 ## Selected results

@@ -1,5 +1,11 @@
 # Changelog
 
+## 29 December 2026, second update: BoldTrail wording and January articles
+
+- **BoldTrail (kvCORE):** no longer listed as a platform Laolu works in, on any page, in the structured data or in `llms.txt`. It stays where visitors name their current CRM and in general guides. The BoldTrail article says it is general advice.
+- **Articles:** three more are waiting for 12, 15 and 19 January. Product facts were checked against the vendors' help pages.
+- To undo after publishing: `git revert` the commit and push.
+
 ## 29 December 2026: newsletter, Tuesday and Friday, exact dates
 
 Started from `ad64935`. Approved by Laolu and published the same day.

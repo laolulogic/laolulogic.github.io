@@ -1,0 +1,66 @@
+<!--META
+{
+  "date": "2027-01-12",
+  "order": 1,
+  "title": "Follow Up Boss Automations 2.0: What Changes Before You Switch | Laolu Logic",
+  "h1": "Follow Up Boss Automations 2.0: what changes, and what to check before you switch",
+  "description": "Switching to Follow Up Boss Automations 2.0 can't be undone. What happens to action plans, lead flow, Zapier and the API, and the checks to run before and after.",
+  "category": "Real Estate CRM",
+  "cover": "assets/cover/fub-automation.webp",
+  "coverAlt": "Follow Up Boss automation that starts a plan when a Facebook lead tag is added",
+  "coverLabel": "Follow Up Boss",
+  "keywords": "Follow Up Boss Automations 2.0, Follow Up Boss action plans vs automations, Follow Up Boss automation migration, FUB automations not working",
+  "relatedCase": "fb-leads",
+  "ctaTitle": "Want a second pair of eyes before you switch?",
+  "ctaText": "I'll go through your plans, lead flow and Zaps with you on a free call and tell you what to clean up first.",
+  "takeaways": ["Only the account owner can switch, and it can't be reversed.", "Old action plans become read-only. Their steps move into automations.", "New automations started from Zapier, Make or the API need a tag trigger.", "Clean up before you switch, then send one test lead per source."],
+  "method": "Facts about the product come from these help pages, read on 29 December 2026.",
+  "sources": [{"name":"Follow Up Boss: Automations 2.0 Migration","url":"https://help.followupboss.com/hc/en-us/articles/33217901299095-Automations-2-0-Migration","note":"what changes, and that it cannot be reversed"},{"name":"Follow Up Boss: Automations 2.0 Overview","url":"https://help.followupboss.com/hc/en-us/articles/33056241868311-Automations-2-0-Overview","note":"triggers, delays, permissions"},{"name":"Follow Up Boss: Automations Overview","url":"https://help.followupboss.com/hc/en-us/articles/360048951553-Automations-Overview","note":"limits of the older version"}],
+  "faq": [
+    {"q": "Can I go back to action plans after switching?", "a": "No. Follow Up Boss says the switch can't be reversed. You can still pause, resume or delete old action plans, but not edit, create or start them."},
+    {"q": "Will my Zaps still work after I switch?", "a": "Migrated action plans can still be started from Zapier, Make or the API. New automations have to be started with a tag, so the Zap adds a tag and the automation listens for it."},
+    {"q": "Who can create automations?", "a": "The account owner and admins. Agents and lenders can if an admin turns on the Agent Automation Power-Up."}
+  ]
+}
+META-->
+<p><strong>Automations 2.0 puts action plans and automations in one builder. The account owner makes the switch, it applies to the whole account, and it can't be undone.</strong> So the useful question isn't whether the new builder is better. It's whether your account is tidy enough to move.</p>
+
+<h2>What changes when you switch</h2>
+<table>
+  <thead><tr><th>Part of your account</th><th>Before</th><th>After</th></tr></thead>
+  <tbody>
+    <tr><td>Action plans</td><td>Created, edited and started by you</td><td>Read-only. You can pause, resume or delete them</td></tr>
+    <tr><td>Lead Flow page</td><td>Starts an action plan for new leads</td><td>Starts the converted automation</td></tr>
+    <tr><td>Lead profile</td><td>Apply an action plan by hand</td><td>Apply an automation by hand</td></tr>
+    <tr><td>Time delays</td><td>Set inside the action plan</td><td>Days, hours or minutes, as a step in the builder</td></tr>
+    <tr><td>Bulk changes</td><td>Never trigger an automation</td><td>You can apply an automation in bulk</td></tr>
+    <tr><td>API and Zapier</td><td>Start an action plan</td><td>Old plans are redirected. New automations need a tag trigger</td></tr>
+  </tbody>
+</table>
+
+<h2>Clean up before you switch</h2>
+<p>Everything migrates, including the plan someone built two years ago and forgot. Do this first:</p>
+<ol>
+  <li><strong>List every action plan</strong> with the number of people running on it. Delete the ones nobody uses.</li>
+  <li><strong>Open the Lead Flow page</strong> and write down which plan each source starts. This is your answer sheet for testing later.</li>
+  <li><strong>Find every Zap, Make scenario or API call</strong> that starts a plan.</li>
+  <li><strong>Check the sending email.</strong> Automations 2.0 sends from the account's connected email, so make sure that's the address you want leads to see.</li>
+  <li><strong>Screenshot your most important plans</strong>, step by step.</li>
+</ol>
+
+<h2>Test after you switch</h2>
+<p>Send one test lead through every source on your answer sheet, then check four things: who it was assigned to, what they received, whether the call task appeared, and whether the automation stopped when you replied.</p>
+<p>That last one matters most. You choose how an automation behaves when you save it, so check what yours does once the lead responds. Nothing makes a team look worse than "Just checking in!" an hour after the lead booked a showing.</p>
+
+<h2>If an automation isn't firing</h2>
+<ul>
+  <li><strong>It's saved but not enabled.</strong> New automations start switched off.</li>
+  <li><strong>The lead is new, and you're on the older version.</strong> Older automations don't run on new leads. Those belong on the Lead Flow page.</li>
+  <li><strong>The tag arrived with the lead.</strong> On the older version, a tag sent in the same event that creates the lead doesn't trigger anything.</li>
+  <li><strong>It already ran once.</strong> On the older version, an automation runs once per person unless you tell it to repeat. In 2.0, look at the behavior you chose when you saved it.</li>
+  <li><strong>It needs a manual trigger.</strong> In 2.0, an automation used on Lead Flow, on a profile or in bulk must have one.</li>
+</ul>
+
+<h2>Should you switch now?</h2>
+<p>If your account is small and tidy, yes. You'll learn the new builder on your own schedule instead of on the day it's switched for you. If you have dozens of old plans and several Zaps, clean up first. A messy account moves across just as messy, only now you can't edit the originals.</p>
+<p>For the structure underneath, start with my <a href="/blog/follow-up-boss-setup-checklist">Follow Up Boss setup checklist</a> and <a href="/blog/follow-up-boss-ponds-lead-routing">ponds and lead routing guide</a>. To see a tag-based build, read the <a href="/case-studies/fb-leads">Facebook leads case study</a>.</p>

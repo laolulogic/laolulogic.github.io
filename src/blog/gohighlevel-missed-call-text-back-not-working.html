@@ -1,0 +1,51 @@
+<!--META
+{
+  "date": "2027-01-15",
+  "order": 1,
+  "title": "GoHighLevel Missed Call Text Back Not Working? 7 Checks | Laolu Logic",
+  "h1": "GoHighLevel missed call text back not working? Check these seven things",
+  "description": "Missed call text back not sending in GoHighLevel? Check the ring timeout, A2P registration, DND, the sending number and duplicate texts, in this order.",
+  "category": "GoHighLevel",
+  "cover": "assets/cover/ghl-gmb-missed-call.webp",
+  "coverAlt": "GoHighLevel workflow that texts a caller after a missed or busy call",
+  "coverLabel": "GoHighLevel",
+  "keywords": "GoHighLevel missed call text back not working, GHL missed call text back, missed call text back not sending, HighLevel missed call workflow",
+  "relatedCase": "ghl-missed-call",
+  "ctaTitle": "Still not sending?",
+  "ctaText": "Book a free call, share your screen and we'll find the broken step together.",
+  "takeaways": ["Open the contact's conversation first. A failed text is logged there with the reason.", "No text goes out if someone answers, or if voicemail on your mobile picks up first.", "The number that sends must be registered for texting.", "The built-in version texts on every missed call. Use a workflow to stop repeats."],
+  "method": "Settings and behavior were checked against this help page on 29 December 2026.",
+  "sources": [{"name":"HighLevel: Configure the Missed Call Text Back Feature","url":"https://help.gohighlevel.com/support/solutions/articles/48001239140-where-and-how-to-configure-the-missed-call-text-back-feature","note":"settings, number order, repeat texts and Do Not Disturb"}],
+  "faq": [
+    {"q": "Why did the text come from a different number?", "a": "The number the caller dialed probably can't send SMS. HighLevel then uses another eligible number: one you've messaged them from before, your default number, or another registered number in the account."},
+    {"q": "Why did one caller get several texts?", "a": "The built-in feature sends a text for every missed call, even from the same person minutes apart. Build it as a workflow with a wait step to send only one."},
+    {"q": "Does missed call text back work after hours?", "a": "Yes. It works at any hour, and after hours is when it helps most."}
+  ]
+}
+META-->
+<p><strong>Start in the contact's conversation, not in the settings. If HighLevel tried to send the text and failed, the attempt is logged there with the reason.</strong> If there's no attempt at all, the feature was off, something answered the call, or the contact has opted out. That one look tells you which half of this list you need.</p>
+
+<h2>No attempt in the conversation</h2>
+<h3>1. The feature is off</h3>
+<p>Go to Settings, Phone System, Voice, then Voicemail and Missed Call Text Back. The box has to be ticked and the message saved. If you built a workflow instead, check that it's published and not still a draft.</p>
+<h3>2. Something else answered the call</h3>
+<p>This is the one that catches people. If calls forward to your mobile and your mobile's voicemail picks up, that counts as answered, so nothing is sent. Set the incoming call timeout shorter than the time your mobile takes to go to voicemail. HighLevel suggests 10 to 20 seconds.</p>
+<h3>3. You tested it from a number that's opted out</h3>
+<p>Contacts on Do Not Disturb never get the text. If you ever replied STOP while testing, your own phone is blocked. Clear DND on your contact, or test from another phone.</p>
+
+<h2>An attempt that failed</h2>
+<h3>4. The number isn't registered</h3>
+<p>US local numbers need an approved A2P 10DLC campaign, and toll-free numbers need verification. My <a href="/blog/a2p-10dlc-registration-guide">A2P 10DLC guide</a> covers what to prepare.</p>
+<h3>5. The campaign is approved but the number isn't linked to it</h3>
+<p>Open Settings, Phone System, Phone Numbers and look at the registration tag beside the number. An approved campaign does nothing for a number that isn't attached to it.</p>
+
+<h2>It sends, but it's wrong</h2>
+<h3>6. The same person gets three texts</h3>
+<p>The built-in feature texts after every missed call. Someone who redials twice gets three identical messages. Build it as a workflow, add a wait of around 20 minutes and tag the first call so the rest are skipped.</p>
+<h3>7. It comes from a number they don't recognize</h3>
+<p>If the number they called can't text, HighLevel picks another eligible number. That's better than no text, but a stranger's number saying "Sorry we missed you" looks like spam. Always put your business name in the first line.</p>
+
+<h2>A message worth sending</h2>
+<blockquote>Hi, it's Bright Roofing. Sorry we missed your call, we're up on a roof. What do you need help with? I'll reply here as soon as I'm down.</blockquote>
+<p>It names the business, gives a reason and asks one easy question. No link.</p>
+<p>New to this? Start with <a href="/blog/missed-call-text-back">how missed call text back works</a>, or see <a href="/case-studies/ghl-missed-call">a workflow I built</a>.</p>
