@@ -1,5 +1,16 @@
 # Changelog
 
+## 29 December 2026: newsletter, Tuesday and Friday, exact dates
+
+Started from `ad64935`. Approved by Laolu and published the same day.
+
+- **Newsletter:** The Follow-Up Leak has a sign-up block on the blog and under every article, next to a link to the case studies, and a link in every footer. It opens the Kit page, so nothing from Kit loads here. The contact form and the checklist are unchanged. The privacy page names Kit.
+- **Articles:** go out on Tuesday and Friday. The build stops on another weekday, or when two waiting articles share a date. The voice agent article moves from 14 to 8 January.
+- **Identity:** one role everywhere, "CRM and AI automation specialist". Facebook belongs to the business record. New titles for About and the Nigeria page.
+- **Dates:** case studies now carry `dateModified`, and About no longer has a hand-typed one. Articles, structured data and sitemap agree. A new footer link or sign-up block does not count as a change to a page.
+- **Statistics:** newsletter clicks are counted as `click_newsletter`, after consent.
+- To undo after publishing: `git revert` the commit and push.
+
 ## 24 December 2026: entity, honesty and publishing pass
 
 Started from commit `f0cf1d5`. Asked for by Laolu the same day.

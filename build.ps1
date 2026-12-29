@@ -68,12 +68,12 @@ $creds = @('HighLevel Certified Admin|HighLevel','HighLevel Certified AI Employe
 # Who is who. The business and the person are two separate entities that point at each other.
 # Profiles checked on 24 December 2026. x.com/laolulogic does not exist, so the real X profile is used.
 # LinkedIn, Upwork, Facebook and X are profiles of the person, in his own name. The GitHub organisation belongs to the brand. Keeping them apart is what stops the two being mixed up.
-$personLinks = '"https://www.linkedin.com/in/ibrahim-awosanya","https://www.upwork.com/freelancers/~01319b2bfa0f24446a","https://www.facebook.com/laolulogic","https://x.com/IbrahimAwosanya"'
-$brandLinks = '"https://github.com/laolulogic"'
+$personLinks = '"https://www.linkedin.com/in/ibrahim-awosanya","https://www.upwork.com/freelancers/~01319b2bfa0f24446a","https://x.com/IbrahimAwosanya"'
+$brandLinks = '"https://www.facebook.com/laolulogic","https://github.com/laolulogic"'
 $baseGraph = @"
 {"@context":"https://schema.org","@graph":[
  {"@type":["Organization","ProfessionalService"],"@id":"$SITE/#business","name":"Laolu Logic","alternateName":["LaoluLogic","laolulogic.com"],"url":"$SITE/","logo":{"@type":"ImageObject","@id":"$SITE/#logo","url":"$SITE/assets/img/icon-512.png","contentUrl":"$SITE/assets/img/icon-512.png","width":512,"height":512,"caption":"Laolu Logic"},"image":"$SITE/assets/img/og.png","slogan":"CRM and AI automation that follows up for you","description":"Laolu Logic is the CRM and AI automation practice of Ibrahim Awosanya. It designs and builds CRM systems, workflow automation and AI voice agents for service businesses worldwide, with real estate as its deepest specialism.","disambiguatingDescription":"A CRM and AI automation practice founded by Ibrahim Awosanya. Not related to the musicians and artists named Laolu, to the rapper Louis Logic or to the packaging company Laulogic.","foundingDate":"2026-01","email":"$EMAIL","telephone":"+2349169731457","areaServed":"Worldwide","founder":{"@id":"$SITE/#person"},"contactPoint":{"@type":"ContactPoint","contactType":"sales","email":"$EMAIL","telephone":"+2349169731457","url":"$SITE/contact","availableLanguage":"English"},"sameAs":[$brandLinks],"knowsAbout":["CRM implementation","AI automation","Follow Up Boss","Lofty CRM","GoHighLevel","BoldTrail","kvCORE","HubSpot","Zapier","Make.com","n8n","Vapi","Retell AI","CRM migration","Real estate CRM","AI voice agents","Email marketing automation","SMS automation","A2P 10DLC","Database reactivation","Lead routing"]},
- {"@type":"Person","@id":"$SITE/#person","name":"Ibrahim Awosanya","givenName":"Ibrahim","familyName":"Awosanya","alternateName":["Laolu","Laolu Awosanya","Ibrahim Laolu Awosanya"],"jobTitle":"CRM and AI Automation Engineer","description":"Ibrahim Awosanya, known to clients as Laolu, is the founder of Laolu Logic. He designs and builds CRM systems, automations and AI voice agents for service businesses worldwide.","disambiguatingDescription":"The CRM and AI automation engineer who founded Laolu Logic and studies Mechatronics Engineering at LASUSTECH. Other people named Ibrahim Awosanya work in accounting, retail software and other fields.","url":"$SITE/about","mainEntityOfPage":"$SITE/about","image":"$SITE/assets/img/laolu-portrait.png","worksFor":{"@id":"$SITE/#business"},"affiliation":{"@type":"CollegeOrUniversity","name":"Lagos State University of Science and Technology","alternateName":"LASUSTECH"},"knowsAbout":["CRM architecture","Revenue operations","Workflow automation","AI voice agents","Real estate CRM"],"sameAs":[$personLinks],"hasCredential":[$($creds -join ',')]},
+ {"@type":"Person","@id":"$SITE/#person","name":"Ibrahim Awosanya","givenName":"Ibrahim","familyName":"Awosanya","alternateName":["Laolu","Laolu Awosanya","Ibrahim Laolu Awosanya"],"jobTitle":"CRM & AI Automation Specialist","description":"Ibrahim Awosanya, known to clients as Laolu, is the founder of Laolu Logic. He designs and builds CRM systems, automations and AI voice agents for service businesses worldwide.","disambiguatingDescription":"The CRM and AI automation specialist who founded Laolu Logic and studies Mechatronics Engineering at LASUSTECH. Other people named Ibrahim Awosanya work in accounting, retail software and other fields.","url":"$SITE/about","mainEntityOfPage":"$SITE/about","image":"$SITE/assets/img/laolu-portrait.png","worksFor":{"@id":"$SITE/#business"},"affiliation":{"@type":"CollegeOrUniversity","name":"Lagos State University of Science and Technology","alternateName":"LASUSTECH"},"knowsAbout":["CRM architecture","Revenue operations","Workflow automation","AI voice agents","Real estate CRM"],"sameAs":[$personLinks],"hasCredential":[$($creds -join ',')]},
  {"@type":"WebSite","@id":"$SITE/#website","url":"$SITE/","name":"Laolu Logic","alternateName":["LaoluLogic","laolulogic.com"],"publisher":{"@id":"$SITE/#business"},"inLanguage":"en"}
 ]}
 "@
@@ -213,7 +213,7 @@ $footer = @"
           <a href="mailto:laolulogic@gmail.com" aria-label="Email laolulogic@gmail.com"><svg aria-hidden="true"><use href="/assets/icons.svg#mail"/></svg></a>
         </div>
       </div>
-      <div class="f-col"><p class="f-h">Company</p><ul><li><a href="/about">About</a></li><li><a href="/services">Services</a></li><li><a href="/services#packages">Packages</a></li><li><a href="/real-estate">Real Estate CRM</a></li><li><a href="/work">Case studies</a></li><li><a href="/blog/">Blog</a></li><li><a href="/faq">FAQ</a></li><li><a href="/contact">Contact</a></li></ul></div>
+      <div class="f-col"><p class="f-h">Company</p><ul><li><a href="/about">About</a></li><li><a href="/services">Services</a></li><li><a href="/services#packages">Packages</a></li><li><a href="/real-estate">Real Estate CRM</a></li><li><a href="/work">Case studies</a></li><li><a href="/blog/">Blog</a></li><li><a href="https://laolu-logic.kit.com/the-follow-up-leak" target="_blank" rel="noopener">Newsletter</a></li><li><a href="/faq">FAQ</a></li><li><a href="/contact">Contact</a></li></ul></div>
       <div class="f-col"><p class="f-h">Services</p><ul><li><a href="/services#crm">CRM setup &amp; migration</a></li><li><a href="/services#automation">Workflow automation</a></li><li><a href="/services#ai-voice">AI voice agents</a></li><li><a href="/services#email-sms">Email &amp; SMS automation</a></li><li><a href="/services#reactivation">Database reactivation</a></li><li><a href="/services#management">CRM management</a></li></ul></div>
       <div class="f-col"><p class="f-h">Specialisms</p><ul>$landLinks</ul></div>
       <div class="f-col"><p class="f-h">Get in touch</p><ul><li><a href="/contact#book">Book a strategy call</a></li><li><a href="mailto:laolulogic@gmail.com">laolulogic@gmail.com</a></li><li><a href="https://wa.me/2349169731457" target="_blank" rel="noopener">WhatsApp</a></li><li><a href="tel:+2349169731457">Call me</a></li><li><a href="https://www.upwork.com/freelancers/~01319b2bfa0f24446a" target="_blank" rel="noopener">Hire on Upwork</a></li></ul></div>
@@ -243,6 +243,17 @@ function Lead-Magnet([string]$id) {
 "@
 }
 
+# Newsletter sign-up: a plain link to the Kit page, so nothing from Kit loads on this website. Never replaces a contact form.
+$NEWSLETTER = 'https://laolu-logic.kit.com/the-follow-up-leak'
+function Newsletter([string]$id) {
+@"
+<aside class="nl" aria-labelledby="nl-h-$id">
+  <div><span class="lm-tag">Free newsletter</span><h3 id="nl-h-$id">The Follow-Up Leak</h3><p>Practical follow-up systems for real estate, agencies, coaching and home services. By email, every Tuesday and Friday.</p></div>
+  <div class="nl-act"><a class="btn btn--accent" href="$NEWSLETTER" target="_blank" rel="noopener">Get the newsletter <svg><use href="/assets/icons.svg#arrow"/></svg></a><a class="link" href="/work">See the systems I've built</a><p class="lm-note">Sign-up opens on Kit. Unsubscribe any time.</p></div>
+</aside>
+"@
+}
+
 # Make every internal URL root-absolute and clean (works from any folder depth)
 function Fix-Urls([string]$h) {
   $h = [regex]::Replace($h, '(\s(?:href|src|data-src|data-preview|poster)=")(?!https?:|//|/|#|mailto:|tel:|data:|javascript:)([^"]+)"', '$1/$2"')
@@ -257,7 +268,7 @@ function Write-Page($meta, [string]$body, [string]$outRel) {
   $canon = if ($meta.path -eq '/') { "$SITE/" } else { "$SITE$($meta.path)" }
   $schemas = @($baseGraph)
   if ($meta.schema) { foreach ($s in $meta.schema) { $schemas += $(if ($s -is [string]) { $s } else { $s | ConvertTo-Json -Depth 20 -Compress }) } }
-  $schemaTags = ($schemas | ForEach-Object { "<script type=""application/ld+json"">$($_.Replace('__SITE__', $SITE))</script>" }) -join "`n  "
+  $schemaTags = ($schemas | ForEach-Object { "<script type=""application/ld+json"">$($_.Replace('__SITE__', $SITE).Replace('__MODIFIED__', $(if ($_.Contains('__MODIFIED__')) { Page-Date $meta.path } else { '' })))</script>" }) -join "`n  "
   $preload = if ($meta.preload) { "`n  <link rel=""preload"" as=""image"" type=""image/webp"" href=""$($meta.preload)"" imagesrcset=""assets/img/laolu-portrait-480.webp 480w, assets/img/laolu-portrait.webp 780w"" imagesizes=""(max-width: 900px) 78vw, 440px"" fetchpriority=""high"">" } else { '' }
   $robots = if ($meta.noindex) { 'noindex, follow' } else { 'index, follow, max-image-preview:large' }
   $kind = switch -Regex ($outRel) { '^work\.html$' { 'work' } '^contact\.html$' { 'contact' } default { 'core' } }
@@ -424,7 +435,7 @@ function Case-Card($c) {
 # =====================================================================
 # 1) BLOG: read posts first (home page shows the latest ones)
 # =====================================================================
-$posts = @()
+$posts = @(); $waiting = @()
 $blogDir = Join-Path $Root 'src\blog'
 if (Test-Path $blogDir) {
   foreach ($f in Get-ChildItem $blogDir -Filter *.html | Sort-Object Name) {
@@ -439,11 +450,27 @@ if (Test-Path $blogDir) {
     $p | Add-Member -NotePropertyName catSlug -NotePropertyValue (Slug $p.category) -Force
     if (-not $p.date) { throw "Add a real publish date (yyyy-mm-dd) to $($f.Name)" }
     if (-not $p.updated) { $p | Add-Member -NotePropertyName updated -NotePropertyValue $p.date -Force }
+    if ($p.date -gt $TODAY) {
+      if (([datetime]$p.date).DayOfWeek -notin 'Tuesday', 'Friday') { throw "$($f.Name): $($p.date) is a $(([datetime]$p.date).DayOfWeek). Articles go out on Tuesday or Friday" }
+      if ($waiting -contains $p.date) { throw "$($f.Name): another article already goes out on $($p.date)" }
+      $waiting += $p.date
+    }
     if ($p.date -gt $TODAY) { "scheduled for $($p.date): $($f.Name)"; continue }   # waits for its day, see docs/PUBLISHING.md
     $posts += $p
   }
   $posts = @($posts | Sort-Object @{ e = { $_.date }; Descending = $true }, @{ e = { [int]$_.order }; Ascending = $true })
 }
+
+# A page's date moves only when its own source text changes. The record lives in src/build/lastmod.json.
+$ledgerFile = Join-Path $Root 'src\build\lastmod.json'
+$old = if (Test-Path $ledgerFile) { [IO.File]::ReadAllText($ledgerFile, $utf8) | ConvertFrom-Json } else { $null }
+function Page-Hash([string]$u) {
+  $srcText = if ($u -like '/case-studies/*') { $sl = $u.Split('/')[-1]; $cc = $cases | Where-Object { $_.slug -eq $sl }; "$($cc.title)$($cc.lead)$($cc.hero)$($cc.cols)$($cc.kpis)$($cc.summary)" }
+    elseif ($u -eq '/blog/') { ($posts | ForEach-Object { "$($_.slug)$($_.updated)" }) -join '|' }
+    else { $n = if ($u -eq '/') { 'index' } else { $u.Trim('/') }; $sf = @("src\pages\$n.html", "src\landing\$n.html") | ForEach-Object { Join-Path $Root $_ } | Where-Object { Test-Path $_ } | Select-Object -First 1; [IO.File]::ReadAllText($sf, $utf8) }
+  Short-Hash ($srcText -replace "`r", '')
+}
+function Page-Date([string]$u) { $prev = if ($old) { $old.$u } else { $null }; if ($prev -and $prev.hash -eq (Page-Hash $u)) { $prev.date } else { $TODAY } }
 
 # =====================================================================
 # 2) CASE STUDIES: parse cards + pop-ups from src/pages/work.html
@@ -536,7 +563,7 @@ foreach ($c in $cases) {
   $metaRow = "<span><svg><use href=""/assets/icons.svg#user-check""/></svg>$(Enc $c.client)</span>" + $(if ($c.scope) { "<span><svg><use href=""/assets/icons.svg#clock""/></svg>$(Enc $c.scope)</span>" } else { '' }) + $(if ($isBuild) { "<span>My own build or template, not work for one named client</span>" } else { '' })
   $desc = Clip ("$($c.title). " + (Txt $c.lead)) 158
   $coverAbs = if ($c.cover) { "$SITE/$($c.cover)" } else { "$SITE/assets/img/og.png" }
-  $articleLd = '{"@context":"https://schema.org","@type":"Article","headline":' + ($c.title | ConvertTo-Json) + ',"description":' + ($desc | ConvertTo-Json) + ',"image":"' + $coverAbs + '","datePublished":"2026-11-17","author":' + $authorLd + ',"publisher":{"@id":"' + $SITE + '/#business"},"mainEntityOfPage":"' + $SITE + '/case-studies/' + $c.slug + '","articleSection":"Case studies","about":' + ($c.platforms | ConvertTo-Json) + '}'
+  $articleLd = '{"@context":"https://schema.org","@type":"Article","headline":' + ($c.title | ConvertTo-Json) + ',"description":' + ($desc | ConvertTo-Json) + ',"image":"' + $coverAbs + '","datePublished":"2026-11-17","dateModified":"' + (Page-Date "/case-studies/$($c.slug)") + '","author":' + $authorLd + ',"publisher":{"@id":"' + $SITE + '/#business"},"mainEntityOfPage":"' + $SITE + '/case-studies/' + $c.slug + '","articleSection":"Case studies","about":' + ($c.platforms | ConvertTo-Json) + '}'
   $a = @{
     kind = 'case'; crumbs = $cr.html; kicker = "<span class=""chip chip--accent"">$(if ($isBuild) { 'System build' } else { 'Client project' })</span>$chips"
     title = Enc $c.title; dek = $c.lead; meta = $metaRow; cover = $cover; kpis = $kpiHtml; toc = $toc.toc
@@ -572,7 +599,7 @@ foreach ($p in $posts) {
     $citeLd = ',"citation":[' + ((@($p.sources | Where-Object { $_.url -like 'http*' }) | ForEach-Object { '{"@type":"CreativeWork","name":' + ($_.name | ConvertTo-Json) + ',"url":"' + $_.url + '"}' }) -join ',') + ']'
   }
   $toc = Add-Toc ($html + $faqHtml + $srcHtml)
-  $body = $take + "`n" + $toc.body + "`n" + (Lead-Magnet "post") + "`n" + $author + "`n" + $endCta
+  $body = $take + "`n" + $toc.body + "`n" + (Lead-Magnet "post") + "`n" + $author + "`n" + (Newsletter "post") + "`n" + $endCta
   $relPosts = @($posts | Where-Object { $_.slug -ne $p.slug -and $_.catSlug -eq $p.catSlug } | Select-Object -First 2)
   if ($relPosts.Count -lt 2) { $relPosts += @($posts | Where-Object { $_.slug -ne $p.slug -and $relPosts.slug -notcontains $_.slug } | Select-Object -First (2 - $relPosts.Count)) }
   $relHtml = ($relPosts | ForEach-Object { Post-Card $_ }) -join ''
@@ -623,11 +650,12 @@ if ($posts.Count) {
     <div class="post-grid">
 $grid
     </div>
+$(Newsletter 'blog')
 $(Lead-Magnet 'blog')
   </div>
 </section>
 "@
-  $listLd = '{"@context":"https://schema.org","@type":"Blog","name":"Laolu Logic blog","url":"' + $SITE + '/blog/","publisher":{"@id":"' + $SITE + '/#business"},"blogPost":[' + (($posts | ForEach-Object { '{"@type":"BlogPosting","headline":' + ($_.h1 | ConvertTo-Json) + ',"url":"' + $SITE + '/blog/' + $_.slug + '","datePublished":"' + $_.date + '"}' }) -join ',') + ']}'
+  $listLd = '{"@context":"https://schema.org","@type":"Blog","name":"Laolu Logic blog","url":"' + $SITE + '/blog/","publisher":{"@id":"' + $SITE + '/#business"},"blogPost":[' + (($posts | ForEach-Object { '{"@type":"BlogPosting","headline":' + ($_.h1 | ConvertTo-Json) + ',"url":"' + $SITE + '/blog/' + $_.slug + '","datePublished":"' + $_.date + '","dateModified":"' + $_.updated + '"}' }) -join ',') + ']}'
   $meta = [pscustomobject]@{ title = 'Blog | CRM, Real Estate CRM & AI Automation Guides | Laolu Logic'; description = 'Practical guides on CRM setup, Follow Up Boss and Lofty, GoHighLevel, Zapier, Make and n8n automation, AI voice agents and email and SMS follow-up, from real client builds.'; path = '/blog/'; active = 'blog'; schema = @($listLd, $cr.ld) }
   Write-Page $meta $blogBody 'blog\index.html'
   # RSS
@@ -701,19 +729,11 @@ $($l.html)
 # =====================================================================
 $mod = @{}; foreach ($p in $posts) { $mod["/blog/$($p.slug)"] = $p.updated }
 $paths = @('/', '/about', '/services', '/real-estate', '/work', '/contact') + @($landing | ForEach-Object { "/$($_.slug)" }) + @('/blog/', '/faq') + @($cases | ForEach-Object { "/case-studies/$($_.slug)" }) + @($posts | ForEach-Object { "/blog/$($_.slug)" }) + @('/privacy', '/terms')
-# A page's date moves only when its own source text changes. The record lives in src/build/lastmod.json.
-$ledgerFile = Join-Path $Root 'src\build\lastmod.json'
-$old = if (Test-Path $ledgerFile) { [IO.File]::ReadAllText($ledgerFile, $utf8) | ConvertFrom-Json } else { $null }
 $ledger = [ordered]@{}
 foreach ($u in $paths) {
   if ($mod[$u]) { continue }
-  $srcText = if ($u -like '/case-studies/*') { $sl = $u.Split('/')[-1]; $cc = $cases | Where-Object { $_.slug -eq $sl }; "$($cc.title)$($cc.lead)$($cc.hero)$($cc.cols)$($cc.kpis)$($cc.summary)" }
-    elseif ($u -eq '/blog/') { ($posts | ForEach-Object { "$($_.slug)$($_.updated)" }) -join '|' }
-    else { $n = if ($u -eq '/') { 'index' } else { $u.Trim('/') }; $sf = @("src\pages\$n.html", "src\landing\$n.html") | ForEach-Object { Join-Path $Root $_ } | Where-Object { Test-Path $_ } | Select-Object -First 1; [IO.File]::ReadAllText($sf, $utf8) }
-  $h = Short-Hash ($srcText -replace "`r", '')
-  $prev = if ($old) { $old.$u } else { $null }
-  $d = if ($prev -and $prev.hash -eq $h) { $prev.date } else { $TODAY }
-  $ledger[$u] = [ordered]@{ hash = $h; date = $d }; $mod[$u] = $d
+  $d = Page-Date $u
+  $ledger[$u] = [ordered]@{ hash = (Page-Hash $u); date = $d }; $mod[$u] = $d
 }
 [IO.File]::WriteAllText($ledgerFile, ($ledger | ConvertTo-Json), $utf8)
 $urls = $paths | ForEach-Object {

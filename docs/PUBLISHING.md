@@ -1,7 +1,9 @@
 # How articles get published
 
 ## The rhythm
-One article every one to two weeks. Every article must have one of these before it gets a date:
+Tuesday and Friday, one article a day, on the same days as the newsletter *The Follow-Up Leak*. The build stops if a waiting article has another weekday, or shares its date.
+
+No article ready means no article that day. The newsletter can go out without one. Every article must have one of these before it gets a date:
 - numbers counted for the article, with the method written down
 - something from a real build, linked to its case study
 - a primary source for every outside fact
@@ -9,13 +11,14 @@ One article every one to two weeks. Every article must have one of these before 
 ## How it works
 1. Write the article in `src/blog/`. Copy an existing file for the layout.
 2. `date` is the day it goes public. With a future date the build skips it, and it is not in the blog, the sitemap, the feed or `llms.txt`.
-3. On its day, the GitHub workflow *Publish due articles* builds the site and commits. Cloudflare then publishes. It looks once a day, Monday to Friday, at about 08:17 Lagos time.
-4. To hold an article, move its date and push. To stop everything: GitHub > Actions > Publish due articles > Disable workflow.
+3. On its day, the GitHub workflow *Publish due articles* builds the site and commits. Cloudflare then publishes. It looks at about 08:17 Lagos time, Monday to Friday, so a missed Tuesday or Friday is caught the next working day.
+4. Send that day's newsletter from Kit after 12:00 Lagos time, once the article opens on the website. Link to the article. Kit is not connected to this repository, so nothing is sent from here.
+5. To hold an article, move its date and push. To stop everything: GitHub > Actions > Publish due articles > Disable workflow.
 
 This repository is public, so a waiting article can be read by anyone who opens the code. Keep client names out of drafts.
 
 ## Fields
-`sources` (name, url, note) and `method` print as *Sources and method* at the end, and go into the structured data. `updated` is only for a real change to the text.
+`sources` (name, url, note) and `method` print as *Sources and method* at the end, and go into the structured data. `updated` is only for a real change to the text. It becomes `dateModified`. Every other page gets its date from `src/build/lastmod.json`, which moves only when that page's own source changes.
 
 ## The query loop, 20 minutes every Monday
 1. Search Console > Performance > last 28 days > Queries. Note new queries.

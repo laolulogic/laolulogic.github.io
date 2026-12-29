@@ -1124,6 +1124,16 @@ a.chip:hover { border-color: var(--ink); }
 .lm-form .btn { width: 100%; justify-content: center; }
 .lm-note { margin: 0; font-size: .8rem; color: var(--muted); text-align: center; }
 .lm .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+/* Newsletter strip */
+.nl { display: grid; grid-template-columns: 1fr auto; gap: 1.5rem 2.5rem; align-items: center; margin-top: 2.5rem; padding: clamp(1.4rem, 3vw, 2rem); border-radius: var(--r-lg); border: 1px solid var(--line); background: var(--surface); }
+.nl h3 { margin: 0 0 .5rem; font-size: clamp(1.3rem, 2.2vw, 1.7rem); letter-spacing: -0.03em; }
+.nl p { margin: 0; color: var(--muted); font-size: .96rem; max-width: 60ch; }
+.nl-act { display: grid; gap: .7rem; justify-items: center; }
+.nl-act .lm-note { font-size: .8rem; }
+.prose .nl a.btn { color: #fff; text-decoration: none; }
+.prose .nl { grid-template-columns: 1fr; }
+.prose .nl-act { justify-items: start; }
+@media (max-width: 760px) { .nl { grid-template-columns: 1fr; } .nl-act { justify-items: start; } }
 .lm-done b { display: block; font-size: 1.2rem; letter-spacing: -0.02em; margin-bottom: .3rem; }
 .lm-done p { margin: 0 0 1rem; color: var(--muted); font-size: .92rem; }
 .art-body .lm, .prose .lm { grid-template-columns: 1fr; text-align: left; }
