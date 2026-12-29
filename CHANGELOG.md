@@ -2,7 +2,7 @@
 
 ## 29 December 2026, third update: CRM list
 
-- Sierra Interactive, CINC and BoomTown are no longer listed as platforms Laolu works in (Real Estate, FAQ and the moving strip).
+- Sierra Interactive, CINC and BoomTown are no longer listed as platforms Laolu works in (Real Estate, FAQ and the moving strip). Real Geeks, Wise Agent, LionDesk and Propertybase are gone from the FAQ too.
 - To undo after publishing: `git revert` the commit and push.
 
 ## 29 December 2026, second update: BoldTrail wording and January articles
