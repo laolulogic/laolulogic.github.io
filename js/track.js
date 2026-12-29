@@ -41,7 +41,7 @@
     if (h.includes('wa.me/')) llTrack('click_whatsapp', { page: location.pathname });
     else if (h.startsWith('mailto:')) llTrack('click_email', { page: location.pathname });
     else if (h.startsWith('tel:')) llTrack('click_call', { page: location.pathname });
-    else if (h.includes('kit.com/')) llTrack('click_newsletter', { page: location.pathname });
+    else if (h.includes('kit.com/')) llTrack('click_newsletter', { page: location.pathname, placement: (a.closest('[data-nl]') || { dataset: { nl: 'footer' } }).dataset.nl });
     else if (h.includes('#book')) llTrack('click_book_call', { page: location.pathname });
   });
 

@@ -354,7 +354,7 @@ try { await fetch(C.endpoint, { method: 'POST', body: JSON.stringify({ type: 're
 }
 window.llTrack && llTrack('generate_lead', { form: 'checklist' });
 const box = f.closest('.lm');
-f.outerHTML = `<div class="lm-done" role="status"><b>It's yours, ${esc(name.split(' ')[0])}.</b><p>Your download should start now. A copy is on its way to ${esc(email)}.</p><div class="hero-cta"><a class="btn btn--accent btn--sm" href="${PDF}" download>Download the PDF</a><a class="btn btn--line btn--sm" href="/contact#book">Book a free review call</a></div></div>`;
+f.outerHTML = `<div class="lm-done" role="status"><b>It's yours, ${esc(name.split(' ')[0])}.</b><p>Your download should start now. A copy is on its way to ${esc(email)}.</p><div class="hero-cta"><a class="btn btn--accent btn--sm" href="${PDF}" download>Download the PDF</a><a class="btn btn--line btn--sm" href="/contact#book">Book a free review call</a></div><p data-nl="checklist-done" style="margin:1rem 0 0"><a class="link" href="https://laolu-logic.kit.com/the-follow-up-leak" target="_blank" rel="noopener">Get The Follow-Up Leak — Tue/Fri, one leak, one fix.</a></p></div>`;
 box.classList.add('is-done');
 const a = document.createElement('a'); a.href = PDF; a.download = 'Laolu-Logic-CRM-Leak-Checklist.pdf'; document.body.appendChild(a); a.click(); a.remove();
 });
@@ -636,7 +636,7 @@ const h = a.getAttribute('href') || '';
 if (h.includes('wa.me/')) llTrack('click_whatsapp', { page: location.pathname });
 else if (h.startsWith('mailto:')) llTrack('click_email', { page: location.pathname });
 else if (h.startsWith('tel:')) llTrack('click_call', { page: location.pathname });
-else if (h.includes('kit.com/')) llTrack('click_newsletter', { page: location.pathname });
+else if (h.includes('kit.com/')) llTrack('click_newsletter', { page: location.pathname, placement: (a.closest('[data-nl]') || { dataset: { nl: 'footer' } }).dataset.nl });
 else if (h.includes('#book')) llTrack('click_book_call', { page: location.pathname });
 });
 // Remove analytics cookies when a visitor changes their mind

@@ -1125,6 +1125,12 @@ a.chip:hover { border-color: var(--ink); }
 .lm-note { margin: 0; font-size: .8rem; color: var(--muted); text-align: center; }
 .lm .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 /* Newsletter strip */
+.nl-line { display: flex; align-items: center; justify-content: space-between; gap: .9rem 1.5rem; flex-wrap: wrap; margin: 2rem 0 0; padding: 1rem 1.2rem; border-radius: var(--r-lg); border: 1px solid var(--line); background: var(--surface); }
+.nl-line p { margin: 0; color: var(--muted); font-size: .96rem; flex: 1 1 16rem; }
+.nl-line strong { color: var(--ink); font-weight: 600; }
+.nl-line .btn { flex: none; }
+.prose .nl-line a.btn { text-decoration: none; }
+.band + .container > .nl-line { margin: 0 0 clamp(2rem, 5vw, 3.5rem); }
 .nl { display: grid; grid-template-columns: 1fr auto; gap: 1.5rem 2.5rem; align-items: center; margin-top: 2.5rem; padding: clamp(1.4rem, 3vw, 2rem); border-radius: var(--r-lg); border: 1px solid var(--line); background: var(--surface); }
 .nl h3 { margin: 0 0 .5rem; font-size: clamp(1.3rem, 2.2vw, 1.7rem); letter-spacing: -0.03em; }
 .nl p { margin: 0; color: var(--muted); font-size: .96rem; max-width: 60ch; }

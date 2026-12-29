@@ -213,7 +213,7 @@ $footer = @"
           <a href="mailto:laolulogic@gmail.com" aria-label="Email laolulogic@gmail.com"><svg aria-hidden="true"><use href="/assets/icons.svg#mail"/></svg></a>
         </div>
       </div>
-      <div class="f-col"><p class="f-h">Company</p><ul><li><a href="/about">About</a></li><li><a href="/services">Services</a></li><li><a href="/services#packages">Packages</a></li><li><a href="/real-estate">Real Estate CRM</a></li><li><a href="/work">Case studies</a></li><li><a href="/blog/">Blog</a></li><li><a href="https://laolu-logic.kit.com/the-follow-up-leak" target="_blank" rel="noopener">Newsletter</a></li><li><a href="/faq">FAQ</a></li><li><a href="/contact">Contact</a></li></ul></div>
+      <div class="f-col"><p class="f-h">Company</p><ul><li><a href="/about">About</a></li><li><a href="/services">Services</a></li><li><a href="/services#packages">Packages</a></li><li><a href="/real-estate">Real Estate CRM</a></li><li><a href="/work">Case studies</a></li><li><a href="/blog/">Blog</a></li><li><a href="https://laolu-logic.kit.com/the-follow-up-leak" target="_blank" rel="noopener">Newsletter, Tue/Fri</a></li><li><a href="/faq">FAQ</a></li><li><a href="/contact">Contact</a></li></ul></div>
       <div class="f-col"><p class="f-h">Services</p><ul><li><a href="/services#crm">CRM setup &amp; migration</a></li><li><a href="/services#automation">Workflow automation</a></li><li><a href="/services#ai-voice">AI voice agents</a></li><li><a href="/services#email-sms">Email &amp; SMS automation</a></li><li><a href="/services#reactivation">Database reactivation</a></li><li><a href="/services#management">CRM management</a></li></ul></div>
       <div class="f-col"><p class="f-h">Specialisms</p><ul>$landLinks</ul></div>
       <div class="f-col"><p class="f-h">Get in touch</p><ul><li><a href="/contact#book">Book a strategy call</a></li><li><a href="mailto:laolulogic@gmail.com">laolulogic@gmail.com</a></li><li><a href="https://wa.me/2349169731457" target="_blank" rel="noopener">WhatsApp</a></li><li><a href="tel:+2349169731457">Call me</a></li><li><a href="https://www.upwork.com/freelancers/~01319b2bfa0f24446a" target="_blank" rel="noopener">Hire on Upwork</a></li></ul></div>
@@ -247,11 +247,16 @@ function Lead-Magnet([string]$id) {
 $NEWSLETTER = 'https://laolu-logic.kit.com/the-follow-up-leak'
 function Newsletter([string]$id) {
 @"
-<aside class="nl" aria-labelledby="nl-h-$id">
-  <div><span class="lm-tag">Free newsletter</span><h3 id="nl-h-$id">The Follow-Up Leak</h3><p>Practical follow-up systems for real estate, agencies, coaching and home services. By email, every Tuesday and Friday.</p></div>
+<aside class="nl" data-nl="$id" aria-labelledby="nl-h-$id">
+  <div><span class="lm-tag">Free newsletter</span><h3 id="nl-h-$id">Get The Follow-Up Leak &mdash; Tue/Fri, one leak, one fix.</h3><p>Practical follow-up systems for real estate, agencies, coaching and home services, by email.</p></div>
   <div class="nl-act"><a class="btn btn--accent" href="$NEWSLETTER" target="_blank" rel="noopener">Get the newsletter <svg><use href="/assets/icons.svg#arrow"/></svg></a><a class="link" href="/work">See the systems I've built</a><p class="lm-note">Sign-up opens on Kit. Unsubscribe any time.</p></div>
 </aside>
 "@
+}
+
+# One-line version, for pages where booking a call stays the main action
+function Newsletter-Line([string]$id) {
+  "<aside class=""nl-line"" data-nl=""$id"" aria-label=""Newsletter""><p><strong>Get The Follow-Up Leak &mdash; Tue/Fri, one leak, one fix.</strong> Free, by email.</p><a class=""btn btn--line btn--sm"" href=""$NEWSLETTER"" target=""_blank"" rel=""noopener"">Get the newsletter <svg><use href=""/assets/icons.svg#arrow""/></svg></a></aside>"
 }
 
 # Make every internal URL root-absolute and clean (works from any folder depth)
@@ -516,7 +521,7 @@ Get-ChildItem (Join-Path $Root 'src\pages') -Filter *.html | ForEach-Object {
   $m = [regex]::Match($raw, '(?s)^<!--META(.*?)META-->')
   if (-not $m.Success) { throw "Missing META block in $($_.Name)" }
   $meta = $m.Groups[1].Value | ConvertFrom-Json
-  $body = $raw.Substring($m.Length).Trim().Replace('<!--LATEST_ROWS-->', $latest).Replace('<!--LEAD_MAGNET-->', (Lead-Magnet 'home'))
+  $body = $raw.Substring($m.Length).Trim().Replace('<!--LATEST_ROWS-->', $latest).Replace('<!--LEAD_MAGNET-->', (Newsletter-Line 'home') + "`n" + (Lead-Magnet 'home')).Replace('<section class="section band band--alt" id="library"', '<div class="container">' + (Newsletter-Line 'case-list') + "</div>`n" + '<section class="section band band--alt" id="library"')
   $body = [regex]::Replace($body, '<img src="(assets/cover/[^"]+)"(?![^>]*srcset)', { param($x) $x.Value + (Src-Set $x.Groups[1].Value) })
   $fl = Faq-Ld $body; if ($fl) { $meta | Add-Member -NotePropertyName schema -NotePropertyValue (@($meta.schema | Where-Object { $_ }) + $fl) -Force }
   Write-Page $meta $body $_.Name
@@ -554,7 +559,7 @@ foreach ($c in $cases) {
     if (-not $builtDone -and $head -match '(?i)built|designed|what i did|agents|systems i') { $sections += (Inline-Cta 'Want a system like this?' 'Tell me how your leads come in. I will map what to automate first, free.' 'Book a strategy call'); $builtDone = $true }
   }
   $toc = Add-Toc ($sections -join "`n")
-  $body = $toc.body + "`n<div class=""art-end-cta""><h2 class=""no-toc"">Your version of this, built properly.</h2><p>Every system I build is tested end to end, documented and handed over in your accounts.</p><div class=""hero-cta""><a class=""btn btn--accent"" href=""/contact#book"">$(if ($c.btn) { Enc $c.btn } else { 'Book a strategy call' }) <svg><use href=""/assets/icons.svg#arrow""/></svg></a><a class=""btn btn--line"" href=""https://wa.me/2349169731457?text=$([uri]::EscapeDataString('Hi Laolu, I read your case study "' + $c.title + '" and want something similar.'))"" target=""_blank"" rel=""noopener"">WhatsApp me</a></div></div>"
+  $body = $toc.body + "`n<div class=""art-end-cta""><h2 class=""no-toc"">Your version of this, built properly.</h2><p>Every system I build is tested end to end, documented and handed over in your accounts.</p><div class=""hero-cta""><a class=""btn btn--accent"" href=""/contact#book"">$(if ($c.btn) { Enc $c.btn } else { 'Book a strategy call' }) <svg><use href=""/assets/icons.svg#arrow""/></svg></a><a class=""btn btn--line"" href=""https://wa.me/2349169731457?text=$([uri]::EscapeDataString('Hi Laolu, I read your case study "' + $c.title + '" and want something similar.'))"" target=""_blank"" rel=""noopener"">WhatsApp me</a></div></div>`n" + (Newsletter-Line 'case-study')
   # related: same first category
   $first = ([string]$c.cat).Split(' ')[0]
   $rel = @($cases | Where-Object { $_.slug -ne $c.slug -and ([string]$_.cat).Split(' ') -contains $first } | Select-Object -First 3)
@@ -599,7 +604,7 @@ foreach ($p in $posts) {
     $citeLd = ',"citation":[' + ((@($p.sources | Where-Object { $_.url -like 'http*' }) | ForEach-Object { '{"@type":"CreativeWork","name":' + ($_.name | ConvertTo-Json) + ',"url":"' + $_.url + '"}' }) -join ',') + ']'
   }
   $toc = Add-Toc ($html + $faqHtml + $srcHtml)
-  $body = $take + "`n" + $toc.body + "`n" + (Lead-Magnet "post") + "`n" + $author + "`n" + (Newsletter "post") + "`n" + $endCta
+  $body = $take + "`n" + $toc.body + "`n" + (Newsletter "article") + "`n" + $author + "`n" + (Lead-Magnet "post") + "`n" + $endCta
   $relPosts = @($posts | Where-Object { $_.slug -ne $p.slug -and $_.catSlug -eq $p.catSlug } | Select-Object -First 2)
   if ($relPosts.Count -lt 2) { $relPosts += @($posts | Where-Object { $_.slug -ne $p.slug -and $relPosts.slug -notcontains $_.slug } | Select-Object -First (2 - $relPosts.Count)) }
   $relHtml = ($relPosts | ForEach-Object { Post-Card $_ }) -join ''
@@ -634,6 +639,7 @@ if ($posts.Count) {
       <nav class="crumbs" aria-label="Breadcrumb">$($cr.html)</nav>
       <h1 class="h-xl">The CRM &amp; AI automation <em>playbook.</em></h1>
       <p class="lead">Practical guides on CRM setup, real estate lead follow-up, workflow automation and AI agents. Written from real client builds, not theory.</p>
+      $(Newsletter-Line 'blog-top')
     </div>
     <div class="ph-aside">
       <div><strong>$($posts.Count)</strong><span>practical guides</span></div>
@@ -650,7 +656,7 @@ if ($posts.Count) {
     <div class="post-grid">
 $grid
     </div>
-$(Newsletter 'blog')
+$(Newsletter 'blog-end')
 $(Lead-Magnet 'blog')
   </div>
 </section>

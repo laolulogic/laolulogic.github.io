@@ -1,5 +1,13 @@
 # Changelog
 
+## 29 December 2026, fourth update: where the newsletter shows
+
+- **Added:** one line on the homepage under the latest articles, at the top of the blog, between the case studies and the workflow library, at the end of every case study, and in the checklist thank-you message.
+- **Moved:** on articles the sign-up block now comes right after the text, and the checklist comes after the author box.
+- **Left alone on purpose:** the menu, the homepage opening, services, contact and the specialist pages. Booking a call stays the main action there. No pop-ups.
+- **Statistics:** `click_newsletter` now says which placement was clicked, after consent.
+- To undo after publishing: `git revert` the commit and push.
+
 ## 29 December 2026, third update: CRM list
 
 - Sierra Interactive, CINC and BoomTown are no longer listed as platforms Laolu works in (Real Estate, FAQ and the moving strip). Real Geeks, Wise Agent, LionDesk and Propertybase are gone from the FAQ too.
