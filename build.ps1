@@ -87,7 +87,7 @@ function Marquee([string]$label, [string]$items, [string]$link = '') {
   "<div class=""mq"" data-mq><div class=""container mq-head""><p>$label</p><span>$link<button type=""button"" class=""mq-btn"" data-mq-btn aria-pressed=""false""><span>Pause</span></button></span></div><div class=""mq-view""><ul>$li</ul><ul aria-hidden=""true"">$li</ul></div></div>"
 }
 $mqHome = Marquee 'Platforms I build on' 'Follow Up Boss,Lofty,GoHighLevel,HubSpot|hubspot,Zapier|zapier,Make|make,n8n|n8n,Vapi,Retell AI,OpenAI|openai,Zoho|zoho,Twilio|twilio,Klaviyo,Airtable|airtable,Google Sheets|googlesheets' '<a class="link" href="/services#stack">Full tool stack</a>'
-$mqRealEstate = Marquee 'Real estate CRMs and lead sources I work with' 'Follow Up Boss,Lofty,GoHighLevel,Sierra Interactive,CINC,REsimpli,Zillow,Realtor.com,Meta Lead Ads|meta,Twilio|twilio'
+$mqRealEstate = Marquee 'Real estate CRMs and lead sources I work with' 'Follow Up Boss,Lofty,GoHighLevel,REsimpli,Zillow,Realtor.com,Meta Lead Ads|meta,Twilio|twilio'
 
 function Enc($s) { [System.Net.WebUtility]::HtmlEncode($s) }
 function Txt($html) { [System.Net.WebUtility]::HtmlDecode(([regex]::Replace([string]$html, '<[^>]+>', ' ') -replace '\s+', ' ').Trim()) }

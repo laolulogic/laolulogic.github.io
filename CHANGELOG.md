@@ -1,5 +1,10 @@
 # Changelog
 
+## 29 December 2026, third update: CRM list
+
+- Sierra Interactive, CINC and BoomTown are no longer listed as platforms Laolu works in (Real Estate, FAQ and the moving strip).
+- To undo after publishing: `git revert` the commit and push.
+
 ## 29 December 2026, second update: BoldTrail wording and January articles
 
 - **BoldTrail (kvCORE):** no longer listed as a platform Laolu works in, on any page, in the structured data or in `llms.txt`. It stays where visitors name their current CRM and in general guides. The BoldTrail article says it is general advice.
