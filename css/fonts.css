@@ -87,3 +87,8 @@
   src: local('Times New Roman'), local('TimesNewRomanPSMT'), local('Liberation Serif');
   size-adjust: 85%; ascent-override: 117%; descent-override: 36.5%; line-gap-override: 0%;
 }
+@font-face {
+  font-family: 'Geist Mono Fallback';
+  src: local('Courier New'), local('CourierNewPSMT'), local('Liberation Mono'), local('Cousine');
+  ascent-override: 100.5%; descent-override: 29.5%; line-gap-override: 0%;
+}

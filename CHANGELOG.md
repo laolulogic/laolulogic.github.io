@@ -1,5 +1,13 @@
 # Changelog
 
+## 30 December 2026: full site check
+
+- **Fixed:** pages no longer jump while loading on a slow connection (case studies, service pages, FAQ and blog). Pictures now have their size reserved, the three main fonts load early, and headline widths no longer change when the font arrives.
+- **Fixed:** five case studies had no link from any other page. The related cards now rotate, so each is linked.
+- **Fixed:** the blog list has its own heading for screen readers.
+- **Added:** two security headers (HTTPS only, and a limited content policy that does not restrict scripts or styles).
+- To undo after publishing: `git revert` the commit and push.
+
 ## 29 December 2026, fourth update: where the newsletter shows
 
 - **Added:** one line on the homepage under the latest articles, at the top of the blog, between the case studies and the workflow library, at the end of every case study, and in the checklist thank-you message.

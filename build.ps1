@@ -269,6 +269,26 @@ function Fix-Urls([string]$h) {
   return $h
 }
 
+# Width and height of a PNG or WebP, so the browser can reserve the space before the picture arrives
+$imgDims = @{}
+function Img-Dims([string]$rel) {
+  if ($imgDims.ContainsKey($rel)) { return $imgDims[$rel] }
+  $d = ''; $p = Join-Path $Root $rel.Replace('/', '\')
+  if (Test-Path $p) {
+    $fs = [IO.File]::OpenRead($p); $b = New-Object byte[] 32; [void]$fs.Read($b, 0, 32); $fs.Close()
+    $w = 0; $h = 0
+    if ($b[0] -eq 0x89 -and $b[1] -eq 0x50) { $w = $b[16] * 16777216 + $b[17] * 65536 + $b[18] * 256 + $b[19]; $h = $b[20] * 16777216 + $b[21] * 65536 + $b[22] * 256 + $b[23] }
+    elseif ($b[8] -eq 0x57 -and $b[9] -eq 0x45) {
+      $type = [Text.Encoding]::ASCII.GetString($b, 12, 4)
+      if ($type -eq 'VP8 ') { $w = ($b[26] + $b[27] * 256) -band 0x3FFF; $h = ($b[28] + $b[29] * 256) -band 0x3FFF }
+      elseif ($type -eq 'VP8L') { $n = [uint64]$b[21] + [uint64]$b[22] * 256 + [uint64]$b[23] * 65536 + [uint64]$b[24] * 16777216; $w = [int]($n -band 0x3FFF) + 1; $h = [int](($n -shr 14) -band 0x3FFF) + 1 }
+      elseif ($type -eq 'VP8X') { $w = 1 + $b[24] + $b[25] * 256 + $b[26] * 65536; $h = 1 + $b[27] + $b[28] * 256 + $b[29] * 65536 }
+    }
+    if ($w -gt 0 -and $h -gt 0) { $d = " width=""$w"" height=""$h""" }
+  }
+  $imgDims[$rel] = $d; return $d
+}
+
 function Write-Page($meta, [string]$body, [string]$outRel) {
   $canon = if ($meta.path -eq '/') { "$SITE/" } else { "$SITE$($meta.path)" }
   $schemas = @($baseGraph)
@@ -324,6 +344,9 @@ function Write-Page($meta, [string]$body, [string]$outRel) {
   <link rel="manifest" href="site.webmanifest">
   <link rel="alternate" type="application/rss+xml" title="Laolu Logic blog" href="$SITE/blog/feed.xml">
   <script>if(location.hostname==='laolulogic.github.io')location.replace('$SITE'+location.pathname+location.search+location.hash);(function(){try{var t=localStorage.getItem('ll-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t)}catch(e){}})()</script>
+  <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/geist-normal-300_800-latin.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/geistmono-normal-400-latin.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/instrumentserif-italic-400-latin.woff2" crossorigin>
   <style>__CSS__</style>$preload
   $schemaTags
 </head>
@@ -359,7 +382,9 @@ $foot
   $html = [regex]::Replace($html, 'https://wa\.me/2349169731457(?:\?text=[^"]*)?"', { param($m) $waUrl + '"' })
   if ($meta.noindex) { $html = [regex]::Replace($html, '\s*<link rel="canonical"[^>]*>', '') }
   $html = $html.Replace('<!--MARQUEE_HOME-->', $mqHome).Replace('<!--MARQUEE_RE-->', $mqRealEstate).Replace('laolulogic@gmail.com', $EMAIL)
-  $html = (Fix-Urls $html).Replace('__CSS__', [CssPurge]::Run($cssBundle, $html, $jsWords[$kind]))
+  $html = Fix-Urls $html
+  $html = [regex]::Replace($html, '<img\b(?![^>]*\swidth=)[^>]*?\ssrc="/(assets/[^"?]+\.(?:webp|png))"', { param($m) $m.Value + (Img-Dims $m.Groups[1].Value) })
+  $html = $html.Replace('__CSS__', [CssPurge]::Run($cssBundle, $html, $jsWords[$kind]))
   [IO.File]::WriteAllText($out, $html, $utf8)
 }
 
@@ -562,7 +587,9 @@ foreach ($c in $cases) {
   $body = $toc.body + "`n<div class=""art-end-cta""><h2 class=""no-toc"">Your version of this, built properly.</h2><p>Every system I build is tested end to end, documented and handed over in your accounts.</p><div class=""hero-cta""><a class=""btn btn--accent"" href=""/contact#book"">$(if ($c.btn) { Enc $c.btn } else { 'Book a strategy call' }) <svg><use href=""/assets/icons.svg#arrow""/></svg></a><a class=""btn btn--line"" href=""https://wa.me/2349169731457?text=$([uri]::EscapeDataString('Hi Laolu, I read your case study "' + $c.title + '" and want something similar.'))"" target=""_blank"" rel=""noopener"">WhatsApp me</a></div></div>`n" + (Newsletter-Line 'case-study')
   # related: same first category
   $first = ([string]$c.cat).Split(' ')[0]
-  $rel = @($cases | Where-Object { $_.slug -ne $c.slug -and ([string]$_.cat).Split(' ') -contains $first } | Select-Object -First 3)
+  $same = @($cases | Where-Object { ([string]$_.cat).Split(' ')[0] -eq $first })
+  $at = [array]::IndexOf(@($same.slug), $c.slug)
+  $rel = @(if ($same.Count -gt 1) { 1..([Math]::Min(3, $same.Count - 1)) | ForEach-Object { $same[($at + $_) % $same.Count] } })
   if ($rel.Count -lt 3) { $rel += @($cases | Where-Object { $_.slug -ne $c.slug -and $rel.slug -notcontains $_.slug } | Select-Object -First (3 - $rel.Count)) }
   $chips = (($c.platforms -split ' · ') | Where-Object { $_ } | ForEach-Object { "<span class=""chip"">$(Enc $_)</span>" }) -join ''
   $metaRow = "<span><svg><use href=""/assets/icons.svg#user-check""/></svg>$(Enc $c.client)</span>" + $(if ($c.scope) { "<span><svg><use href=""/assets/icons.svg#clock""/></svg>$(Enc $c.scope)</span>" } else { '' }) + $(if ($isBuild) { "<span>My own build or template, not work for one named client</span>" } else { '' })
@@ -637,7 +664,7 @@ if ($posts.Count) {
   <div class="container ph-grid">
     <div>
       <nav class="crumbs" aria-label="Breadcrumb">$($cr.html)</nav>
-      <h1 class="h-xl">The CRM &amp; AI automation <em>playbook.</em></h1>
+      <h1 class="h-xl">The CRM &amp; AI automation <br><em>playbook.</em></h1>
       <p class="lead">Practical guides on CRM setup, real estate lead follow-up, workflow automation and AI agents. Written from real client builds, not theory.</p>
       $(Newsletter-Line 'blog-top')
     </div>
@@ -650,6 +677,7 @@ if ($posts.Count) {
 </section>
 <section class="section band" style="padding-top:1rem" aria-label="Articles">
   <div class="container">
+    <h2 class="visually-hidden">All articles</h2>
     <a class="post-feature" href="/blog/$($feat.slug)" data-cat="$($feat.catSlug)"><span class="post-media"><img src="/$($feat.cover)" alt="$(Enc $feat.coverAlt)" width="1440" height="900" decoding="async" fetchpriority="high"$(Src-Set $feat.cover '(max-width: 900px) 92vw, 680px')></span><span class="post-body"><span class="post-cat">Latest &middot; $(Enc $feat.category)</span><b>$(Enc $feat.h1)</b><span class="post-ex">$(Enc $feat.description)</span><span class="post-meta">$(Post-Date $feat) &middot; $($feat.minutes) min read <svg><use href="/assets/icons.svg#arrow"/></svg></span></span></a>
     <div class="filters" role="group" aria-label="Filter articles by topic">$filters</div>
     <p class="visually-hidden" aria-live="polite" data-filter-status></p>
